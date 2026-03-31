@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Aquarium – Washington DC | Explore the Deep</title>
+<meta name="description" content="Washington DC's premier aquarium – 500+ marine species, interactive exhibits, children's programs, night dives & more. Book your visit today.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Outfit:wght@300;400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   DESIGN SYSTEM
+   ========================================================================== */
+:root {
+  --abyss:    #010a15;
+  --deep:     #021628;
+  --mid:      #062845;
+  --surface:  #0a3d62;
+  --teal:     #00b4d8;
+  --teal-lt:  #48cae4;
+  --teal-xs:  #90e0ef;
+  --cyan:     #caf0f8;
+  --coral:    #e76f51;
+  --coral-lt: #f4a261;
+  --gold:     #e9c46a;
+  --emerald:  #2a9d8f;
+  --violet:   #5e548e;
+  --pearl:    #eaf4f8;
+  --muted:    #6a9ab8;
+  --muted2:   #4a7a99;
+
+  --glass:        rgba(0,180,216,0.06);
+  --glass-border: rgba(0,180,216,0.18);
+  --glass-hover:  rgba(0,180,216,0.12);
+  --shadow-glow:  0 0 40px rgba(0,180,216,0.15);
+  --shadow-deep:  0 30px 80px rgba(0,0,0,0.5);
+
+  --nav-h: 76px;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --radius-lg: 28px;
+
+  --ff-display: 'Cormorant Garamond', serif;
+  --ff-body:    'Outfit', sans-serif;
+  --ff-accent:  'Caveat', cursive;
+}
+
+/* Reset */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: var(--ff-body);
+  background: var(--abyss);
+  color: var(--pearl);
+  overflow-x: hidden;
+  cursor: none;
+  line-height: 1.6;
+}
+img { max-width: 100%; display: block; }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+button { font-family: var(--ff-body); cursor: pointer; border: none; }
+input, select, textarea { font-family: var(--ff-body); }
+
+/* ==========================================================================
+   CUSTOM CURSOR
+   ========================================================================== */
+#cursor {
+  position: fixed; width: 10px; height: 10px;
+  background: var(--teal); border-radius: 50%;
+  pointer-events: none; z-index: 99999;
+  transform: translate(-50%,-50%);
+  transition: width .15s, height .15s, background .2s;
+}
+#cursor-ring {
+  position: fixed; width: 38px; height: 38px;
+  border: 1.5px solid rgba(0,180,216,0.6); border-radius: 50%;
+  pointer-events: none; z-index: 99998;
+  transform: translate(-50%,-50%);
+  transition: all 0.1s ease;
+}
+#cursor.hovered { width: 6px; height: 6px; background: var(--coral); }
+#cursor-ring.hovered { width: 56px; height: 56px; opacity: 0.4; }
+
+/* ==========================================================================
+   OCEAN PARTICLE CANVAS
+   ========================================================================== */
+#ocean-canvas {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.5;
+}
+
+/* ==========================================================================
+   SCROLL PROGRESS
+   ========================================================================== */
+#scroll-bar {
+  position: fixed; top: 0; left: 0; height: 3px; z-index: 1001;
+  background: linear-gradient(90deg, var(--teal), var(--emerald), var(--coral));
+  width: 0%; transition: width .05s;
+}
+
+/* ==========================================================================
+   NAVIGATION
+   ========================================================================== */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: var(--nav-h); display: flex; align-items: center;
+  justify-content: space-between; padding: 0 4%;
+  transition: all 0.4s ease;
+}
+#nav.scrolled {
+  background: rgba(1,10,21,0.94);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 1px 0 var(--glass-border), var(--shadow-deep);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 14px;
+  font-family: var(--ff-display); font-size: 1.55rem; font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.logo-mark {
+  width: 46px; height: 46px; border-radius: 14px; position: relative;
+  background: linear-gradient(135deg, var(--teal), var(--emerald));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; flex-shrink: 0;
+  box-shadow: 0 0 24px rgba(0,180,216,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.nav-logo .accent { color: var(--teal); }
+
+.nav-center { display: flex; align-items: center; gap: 0.2rem; }
+.nav-link {
+  position: relative; padding: 8px 14px; font-size: 0.88rem; font-weight: 500;
+  color: var(--muted); transition: color 0.2s; border-radius: 8px;
+  white-space: nowrap;
+}
+.nav-link:hover, .nav-link.active { color: var(--pearl); }
+.nav-link::after {
+  content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 2px; background: var(--teal); border-radius: 2px;
+  transition: width 0.3s;
+}
+.nav-link:hover::after, .nav-link.active::after { width: calc(100% - 28px); }
+
+.nav-right { display: flex; align-items: center; gap: 1rem; }
+.nav-phone {
+  display: flex; align-items: center; gap: 8px; color: var(--muted);
+  font-size: 0.82rem; font-weight: 500;
+}
+.nav-phone span { color: var(--teal-lt); }
+.btn-book-nav {
+  background: linear-gradient(135deg, var(--teal), var(--emerald));
+  color: #000; font-weight: 700; font-size: 0.85rem;
+  padding: 9px 22px; border-radius: 100px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 0 20px rgba(0,180,216,0.3);
+}
+.btn-book-nav:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 0 40px rgba(0,180,216,0.5); }
+
+.hamburger { display: none; flex-direction: column; gap: 5px; padding: 8px; background: none; }
+.hamburger span { display: block; width: 24px; height: 2px; background: var(--pearl); border-radius: 2px; transition: all 0.3s; }
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.mobile-nav {
+  display: none; position: fixed; top: var(--nav-h); left: 0; right: 0; bottom: 0;
+  background: rgba(1,10,21,0.98); backdrop-filter: blur(30px);
+  z-index: 999; flex-direction: column; padding: 2rem 5%;
+  overflow-y: auto;
+}
+.mobile-nav.open { display: flex; }
+.mobile-nav .m-link {
+  padding: 1rem 0; font-size: 1.4rem; font-family: var(--ff-display); font-weight: 600;
+  color: var(--muted); border-bottom: 1px solid var(--glass-border);
+  transition: color 0.2s;
+}
+.mobile-nav .m-link:hover { color: var(--teal); }
+.mobile-nav .m-book { margin-top: 2rem; }
+
+/* ==========================================================================
+   HERO
+   ========================================================================== */
+#hero {
+  position: relative; min-height: 100vh;
+  display: grid; place-items: center; overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+}
+.hero-bg video {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.hero-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(1,10,21,0.4) 0%,
+    rgba(1,10,21,0.2) 30%,
+    rgba(1,10,21,0.55) 70%,
+    rgba(1,10,21,1) 100%
+  );
+}
+.hero-inner {
+  position: relative; z-index: 2; text-align: center;
+  max-width: 1000px; padding: calc(var(--nav-h) + 2rem) 2rem 6rem;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(0,180,216,0.1); border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px); border-radius: 100px;
+  padding: 7px 18px; margin-bottom: 1.5rem;
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--teal-lt);
+  animation: fadeUp 0.8s 0.2s both;
+}
+.hero-eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+.hero-title {
+  font-family: var(--ff-display);
+  font-size: clamp(3rem, 8vw, 7rem); font-weight: 300; line-height: 1.0;
+  letter-spacing: -0.02em; margin-bottom: 0.3em;
+  animation: fadeUp 0.8s 0.3s both;
+}
+.hero-title strong { font-weight: 700; display: block; }
+.hero-title .teal-grad {
+  background: linear-gradient(135deg, var(--teal), var(--teal-lt), var(--emerald));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero-title .italic { font-style: italic; color: var(--teal-xs); font-weight: 300; }
+
+.hero-sub {
+  font-size: clamp(1rem, 2vw, 1.2rem); color: rgba(234,244,248,0.75);
+  max-width: 640px; margin: 0 auto 2.5rem; line-height: 1.75;
+  animation: fadeUp 0.8s 0.4s both;
+}
+.hero-actions {
+  display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  animation: fadeUp 0.8s 0.5s both;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--teal), var(--emerald));
+  color: #000; font-weight: 700; font-size: 0.95rem;
+  padding: 14px 34px; border-radius: 100px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 0 30px rgba(0,180,216,0.35);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 0 60px rgba(0,180,216,0.55); }
+
+.btn-outline {
+  background: transparent; color: var(--pearl); font-weight: 500; font-size: 0.95rem;
+  padding: 13px 32px; border-radius: 100px;
+  border: 1.5px solid rgba(234,244,248,0.3); backdrop-filter: blur(10px);
+  transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-outline:hover { border-color: var(--teal); color: var(--teal); transform: translateY(-3px); }
+
+.hero-badges {
+  display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;
+  margin-top: 3rem; animation: fadeUp 0.8s 0.6s both;
+}
+.hero-badge {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(1,10,21,0.5); border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px); padding: 10px 18px; border-radius: var(--radius-sm);
+}
+.hero-badge .b-icon { font-size: 1.4rem; }
+.hero-badge .b-text { text-align: left; }
+.hero-badge .b-num { font-family: var(--ff-display); font-size: 1.2rem; font-weight: 700; color: var(--teal-lt); line-height: 1; }
+.hero-badge .b-lbl { font-size: 0.72rem; color: var(--muted); }
+
+.hero-scroll-hint {
+  position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  z-index: 2; color: var(--muted); font-size: 0.72rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  animation: scrollBounce 2.5s ease-in-out infinite;
+}
+.scroll-line { width: 1px; height: 48px; background: linear-gradient(to bottom, transparent, var(--teal)); }
+@keyframes scrollBounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(10px)} }
+
+/* ==========================================================================
+   ANNOUNCE TICKER
+   ========================================================================== */
+.ticker-wrap {
+  background: linear-gradient(90deg, var(--teal), var(--emerald));
+  overflow: hidden; padding: 10px 0; position: relative; z-index: 1;
+}
+.ticker-track {
+  display: flex; gap: 4rem; animation: ticker 30s linear infinite;
+  width: max-content; white-space: nowrap;
+}
+.ticker-track:hover { animation-play-state: paused; }
+@keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+.ticker-item { font-size: 0.82rem; font-weight: 700; color: #000; letter-spacing: 0.05em; }
+.ticker-sep { color: rgba(0,0,0,0.4); }
+
+/* ==========================================================================
+   SECTIONS COMMON
+   ========================================================================== */
+section { position: relative; z-index: 1; }
+.pad { padding: 7rem 4%; }
+.pad-sm { padding: 4rem 4%; }
+.max-w { max-width: 1320px; margin: 0 auto; }
+
+.section-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--teal); font-size: 0.78rem; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.75rem;
+}
+.section-label::before { content: ''; width: 24px; height: 2px; background: var(--teal); border-radius: 2px; }
+.section-title {
+  font-family: var(--ff-display);
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem); font-weight: 600;
+  line-height: 1.15; color: var(--pearl); letter-spacing: -0.01em;
+}
+.section-title em { font-style: italic; color: var(--teal-lt); }
+.section-title strong { font-weight: 700; }
+.section-desc { color: var(--muted); line-height: 1.75; font-size: 1rem; max-width: 580px; }
+.section-header { margin-bottom: 4rem; }
+.section-header.center { text-align: center; }
+.section-header.center .section-label { justify-content: center; }
+.section-header.center .section-desc { margin: 0 auto; }
+
+/* REVEAL */
+.rev { opacity: 0; transform: translateY(36px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.rev.left { transform: translateX(-36px); }
+.rev.right { transform: translateX(36px); }
+.rev.scale { transform: scale(0.92); }
+.rev.vis { opacity: 1; transform: none; }
+.rev.d1 { transition-delay: 0.1s; }
+.rev.d2 { transition-delay: 0.2s; }
+.rev.d3 { transition-delay: 0.3s; }
+.rev.d4 { transition-delay: 0.4s; }
+.rev.d5 { transition-delay: 0.5s; }
+
+/* ==========================================================================
+   ABOUT STRIP
+   ========================================================================== */
+#about {
+  background: linear-gradient(180deg, var(--abyss) 0%, var(--deep) 100%);
+}
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+}
+.about-img-wrap {
+  position: relative;
+}
+.about-img-main {
+  width: 100%; border-radius: var(--radius-lg); overflow: hidden;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glow), var(--shadow-deep);
+}
+.about-img-main img { width: 100%; height: 480px; object-fit: cover; }
+.about-img-float {
+  position: absolute; bottom: -2rem; right: -2rem;
+  width: 200px; border-radius: var(--radius); overflow: hidden;
+  border: 3px solid var(--abyss);
+  box-shadow: var(--shadow-deep);
+}
+.about-img-float img { width: 100%; height: 160px; object-fit: cover; }
+.about-badge-float {
+  position: absolute; top: 2rem; left: -1.5rem;
+  background: linear-gradient(135deg, var(--teal), var(--emerald));
+  color: #000; padding: 14px 18px; border-radius: var(--radius);
+  text-align: center; box-shadow: var(--shadow-deep);
+}
+.about-badge-float .num {
+  font-family: var(--ff-display); font-size: 2rem; font-weight: 700; line-height: 1;
+}
+.about-badge-float .lbl { font-size: 0.72rem; font-weight: 700; }
+
+.about-text { }
+.about-text .section-desc { max-width: 100%; margin-bottom: 2rem; }
+.about-features {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;
+}
+.about-feat {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: 1.25rem;
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  transition: background 0.2s;
+}
+.about-feat:hover { background: var(--glass-hover); }
+.about-feat .icon { font-size: 1.4rem; flex-shrink: 0; }
+.about-feat h5 { color: var(--pearl); font-weight: 600; font-size: 0.9rem; margin-bottom: 0.2rem; }
+.about-feat p { color: var(--muted); font-size: 0.8rem; line-height: 1.5; }
+
+/* ==========================================================================
+   STATS BAND
+   ========================================================================== */
+.stats-band {
+  background: linear-gradient(135deg, var(--mid), rgba(0,180,216,0.06));
+  border-top: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--glass-border);
+  padding: 3.5rem 4%;
+}
+.stats-row {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem;
+  max-width: 1200px; margin: 0 auto;
+}
+.stat-box {
+  text-align: center; padding: 1.5rem 1rem;
+  border-right: 1px solid var(--glass-border);
+}
+.stat-box:last-child { border-right: none; }
+.stat-box .n {
+  font-family: var(--ff-display); font-size: 2.8rem; font-weight: 700;
+  color: var(--teal); line-height: 1; display: block;
+}
+.stat-box .l { color: var(--muted); font-size: 0.82rem; margin-top: 0.4rem; }
+.stat-box .sub { color: var(--muted2); font-size: 0.72rem; margin-top: 0.2rem; }
+
+/* ==========================================================================
+   EXHIBITS / ANIMALS - FULL DETAIL
+   ========================================================================== */
+#animals { background: var(--abyss); }
+
+.exhibits-intro {
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: start; margin-bottom: 4rem;
+}
+.exhibit-quick-facts {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); padding: 2rem;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+}
+.qf-item { padding: 1rem; background: rgba(0,0,0,0.2); border-radius: var(--radius-sm); }
+.qf-item .qf-val { font-family: var(--ff-display); font-size: 1.6rem; font-weight: 700; color: var(--teal-lt); }
+.qf-item .qf-key { color: var(--muted); font-size: 0.78rem; margin-top: 0.1rem; }
+
+.filter-bar {
+  display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2.5rem;
+  padding: 1rem 1.25rem; background: var(--glass);
+  border: 1px solid var(--glass-border); border-radius: var(--radius);
+  align-items: center;
+}
+.filter-label { color: var(--muted); font-size: 0.8rem; font-weight: 600; margin-right: 0.5rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.ftag {
+  padding: 7px 18px; border-radius: 100px;
+  border: 1px solid var(--glass-border); background: transparent;
+  color: var(--muted); font-size: 0.83rem; font-weight: 500;
+  transition: all 0.2s; cursor: pointer;
+}
+.ftag.on, .ftag:hover {
+  background: var(--teal); border-color: var(--teal); color: #000; font-weight: 700;
+}
+
+.animals-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;
+}
+.a-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); overflow: hidden; cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94), box-shadow 0.35s;
+  position: relative;
+}
+.a-card:hover {
+  transform: translateY(-10px) scale(1.01);
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5), var(--shadow-glow);
+}
+.a-card-thumb {
+  position: relative; overflow: hidden; height: 230px;
+}
+.a-card-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+.a-card:hover .a-card-thumb img { transform: scale(1.1); }
+.a-card-thumb-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(1,10,21,0.9) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.3s;
+}
+.a-card:hover .a-card-thumb-overlay { opacity: 1; }
+.a-card-badges {
+  position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; flex-wrap: wrap;
+}
+.badge {
+  padding: 4px 10px; border-radius: 100px;
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  backdrop-filter: blur(8px);
+}
+.badge-cat { background: rgba(0,180,216,0.8); color: #000; }
+.badge-status-en { background: rgba(231,111,81,0.85); color: #fff; }
+.badge-status-vu { background: rgba(233,196,106,0.85); color: #000; }
+.badge-status-lc { background: rgba(42,157,143,0.85); color: #fff; }
+.badge-status-cr { background: rgba(180,0,0,0.85); color: #fff; }
+.badge-status-dd { background: rgba(100,100,130,0.85); color: #fff; }
+.badge-featured { background: rgba(94,84,142,0.85); color: #fff; }
+
+.a-card-body { padding: 1.5rem; }
+.a-card-body h3 { font-family: var(--ff-display); font-size: 1.25rem; font-weight: 700; color: var(--pearl); margin-bottom: 2px; }
+.a-card-body .sci { color: var(--teal); font-size: 0.78rem; font-style: italic; margin-bottom: 0.75rem; }
+.a-card-body .desc { color: var(--muted); font-size: 0.86rem; line-height: 1.6; margin-bottom: 1rem;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.a-card-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  border-top: 1px solid var(--glass-border); padding-top: 1rem;
+}
+.a-card-meta { display: flex; gap: 1rem; }
+.a-card-meta span { color: var(--muted2); font-size: 0.75rem; display: flex; align-items: center; gap: 4px; }
+.btn-learn { color: var(--teal); font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 4px; transition: gap 0.2s; }
+.a-card:hover .btn-learn { gap: 8px; }
+
+/* ==========================================================================
+   SPECIES TABLE - COMPREHENSIVE
+   ========================================================================== */
+#species {
+  background: linear-gradient(180deg, var(--abyss) 0%, var(--deep) 50%, var(--abyss) 100%);
+}
+.species-controls {
+  display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin-bottom: 2rem;
+}
+.species-search {
+  flex: 1; min-width: 240px;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: 11px 16px;
+  color: var(--pearl); font-size: 0.9rem; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.species-search:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0,180,216,0.12); }
+.species-search::placeholder { color: var(--muted2); }
+
+.table-container {
+  border-radius: var(--radius); border: 1px solid var(--glass-border); overflow: hidden;
+  box-shadow: var(--shadow-deep);
+}
+.sp-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; min-width: 960px; }
+.sp-table thead { background: linear-gradient(135deg, var(--surface), var(--mid)); }
+.sp-table thead th {
+  padding: 14px 16px; text-align: left; font-weight: 700; font-size: 0.78rem;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal-lt);
+  border-bottom: 1px solid var(--glass-border); cursor: pointer; user-select: none;
+  white-space: nowrap; transition: color 0.2s;
+}
+.sp-table thead th:hover { color: var(--teal); }
+.sp-table thead th.sorted { color: var(--teal); }
+.sort-icon { display: inline; margin-left: 4px; opacity: 0.5; font-size: 0.7rem; }
+.sp-table tbody tr {
+  border-bottom: 1px solid rgba(0,180,216,0.06);
+  transition: background 0.15s;
+}
+.sp-table tbody tr:hover { background: var(--glass); }
+.sp-table tbody tr:last-child { border-bottom: none; }
+.sp-table tbody td { padding: 14px 16px; color: var(--muted); vertical-align: middle; }
+.sp-table tbody td:first-child { color: var(--pearl); font-weight: 600; }
+.sp-table .sci-cell { font-style: italic; color: var(--muted2); }
+.sp-table .tank-cell { color: var(--teal-lt); font-weight: 500; }
+.tag-pill {
+  display: inline-block; padding: 3px 10px; border-radius: 100px;
+  font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.tag-en { background: rgba(231,111,81,0.15); color: #e07c65; border: 1px solid rgba(231,111,81,0.3); }
+.tag-vu { background: rgba(233,196,106,0.15); color: #d4b558; border: 1px solid rgba(233,196,106,0.3); }
+.tag-lc { background: rgba(42,157,143,0.15); color: #2a9d8f; border: 1px solid rgba(42,157,143,0.3); }
+.tag-cr { background: rgba(180,0,0,0.15); color: #e05050; border: 1px solid rgba(180,0,0,0.3); }
+.tag-nt { background: rgba(94,84,142,0.15); color: #9c8fd4; border: 1px solid rgba(94,84,142,0.3); }
+.tag-dd { background: rgba(100,100,130,0.15); color: #8888aa; border: 1px solid rgba(100,100,130,0.2); }
+
+.table-footer-bar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 1rem; padding: 1rem 1.5rem;
+  background: var(--glass); border-top: 1px solid var(--glass-border);
+}
+.table-footer-bar span { color: var(--muted); font-size: 0.82rem; }
+.legend-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+/* ==========================================================================
+   GALLERY - MASONRY ADVANCED
+   ========================================================================== */
+#gallery { background: var(--abyss); }
+.gallery-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.gtab {
+  padding: 7px 20px; border-radius: 100px;
+  border: 1px solid var(--glass-border); background: var(--glass);
+  color: var(--muted); font-size: 0.84rem; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+.gtab.on, .gtab:hover { background: var(--teal); border-color: var(--teal); color: #000; font-weight: 700; }
+
+.masonry { columns: 4; column-gap: 1rem; }
+@media(max-width:1100px) { .masonry { columns: 3; } }
+@media(max-width:700px) { .masonry { columns: 2; } }
+@media(max-width:440px) { .masonry { columns: 1; } }
+.g-item {
+  break-inside: avoid; margin-bottom: 1rem;
+  border-radius: var(--radius-sm); overflow: hidden;
+  cursor: zoom-in; position: relative;
+  border: 1px solid var(--glass-border);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.g-item:hover { transform: scale(1.02); box-shadow: var(--shadow-glow), var(--shadow-deep); }
+.g-item img { width: 100%; display: block; transition: transform 0.5s; }
+.g-item:hover img { transform: scale(1.05); }
+.g-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(1,10,21,0.85) 0%, transparent 55%);
+  opacity: 0; transition: opacity 0.3s;
+  display: flex; align-items: flex-end; padding: 1rem;
+}
+.g-item:hover .g-overlay { opacity: 1; }
+.g-overlay span { color: var(--pearl); font-weight: 600; font-size: 0.88rem; }
+.g-overlay .g-type { display: block; color: var(--teal); font-size: 0.72rem; margin-bottom: 2px; }
+
+/* ==========================================================================
+   EVENTS - COMPREHENSIVE
+   ========================================================================== */
+#events {
+  background: linear-gradient(180deg, var(--deep) 0%, var(--abyss) 100%);
+}
+.events-intro-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-bottom: 4rem;
+}
+.event-stat-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); padding: 2rem; text-align: center;
+  transition: transform 0.3s;
+}
+.event-stat-card:hover { transform: translateY(-6px); }
+.event-stat-card .e-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.event-stat-card h3 { font-family: var(--ff-display); font-size: 1.6rem; font-weight: 700; color: var(--teal-lt); margin-bottom: 0.25rem; }
+.event-stat-card p { color: var(--muted); font-size: 0.85rem; }
+
+.events-type-toggle {
+  display: flex; gap: 0.5rem; background: var(--glass);
+  border: 1px solid var(--glass-border); border-radius: 100px;
+  padding: 6px; width: fit-content; margin-bottom: 2.5rem;
+}
+.e-toggle {
+  padding: 9px 22px; border-radius: 100px;
+  background: transparent; color: var(--muted);
+  font-size: 0.88rem; font-weight: 500; transition: all 0.2s;
+}
+.e-toggle.on { background: var(--teal); color: #000; font-weight: 700; }
+
+.events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem; }
+.ev-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s; position: relative;
+}
+.ev-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-deep), var(--shadow-glow); }
+.ev-card-img { position: relative; height: 200px; overflow: hidden; }
+.ev-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+.ev-card:hover .ev-card-img img { transform: scale(1.08); }
+.ev-card-img-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(1,10,21,0.8) 0%, transparent 60%);
+}
+.ev-date-badge {
+  position: absolute; top: 14px; right: 14px;
+  background: rgba(1,10,21,0.85); backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
+  padding: 8px 12px; text-align: center;
+}
+.ev-date-badge .ed-day { font-family: var(--ff-display); font-size: 1.4rem; font-weight: 700; color: var(--teal-lt); line-height: 1; }
+.ev-date-badge .ed-mon { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+.ev-card-body { padding: 1.5rem; }
+.ev-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.ev-tag { padding: 3px 10px; border-radius: 100px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.ev-tag-kids { background: rgba(231,111,81,0.15); color: var(--coral-lt); border: 1px solid rgba(231,111,81,0.3); }
+.ev-tag-gen { background: rgba(0,180,216,0.12); color: var(--teal-lt); border: 1px solid rgba(0,180,216,0.25); }
+.ev-tag-tour { background: rgba(94,84,142,0.15); color: #c4b8f4; border: 1px solid rgba(94,84,142,0.3); }
+.ev-tag-free { background: rgba(42,157,143,0.15); color: #4ecdc4; border: 1px solid rgba(42,157,143,0.3); }
+
+.ev-card-body h3 { font-family: var(--ff-display); font-size: 1.3rem; font-weight: 700; color: var(--pearl); margin-bottom: 0.6rem; }
+.ev-card-body p { color: var(--muted); font-size: 0.87rem; line-height: 1.65; margin-bottom: 1.25rem; }
+.ev-details { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 1.25rem; }
+.ev-detail { display: flex; align-items: center; gap: 8px; color: var(--muted2); font-size: 0.82rem; }
+.ev-detail .ic { width: 20px; text-align: center; flex-shrink: 0; font-size: 0.9rem; }
+.ev-actions { display: flex; gap: 0.75rem; }
+.btn-ev { padding: 9px 20px; border-radius: 100px; font-size: 0.84rem; font-weight: 600; transition: all 0.2s; cursor: pointer; }
+.btn-ev-primary { background: linear-gradient(135deg, var(--teal), var(--emerald)); color: #000; border: none; }
+.btn-ev-primary:hover { transform: scale(1.05); }
+.btn-ev-outline { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
+.btn-ev-outline:hover { background: var(--glass); }
+
+/* Schedule Table */
+.schedule-section { margin-top: 4rem; }
+.schedule-title { font-family: var(--ff-display); font-size: 1.6rem; font-weight: 700; color: var(--pearl); margin-bottom: 1.5rem; }
+.schedule-table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--glass-border); }
+.sched-table { width: 100%; border-collapse: collapse; min-width: 800px; font-size: 0.875rem; }
+.sched-table thead { background: linear-gradient(135deg, var(--mid), var(--surface)); }
+.sched-table thead th { padding: 12px 16px; text-align: left; font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal-lt); border-bottom: 1px solid var(--glass-border); }
+.sched-table tbody tr:hover { background: var(--glass); }
+.sched-table tbody tr { border-bottom: 1px solid rgba(0,180,216,0.05); }
+.sched-table tbody td { padding: 13px 16px; color: var(--muted); }
+.sched-table tbody td:first-child { color: var(--pearl); font-weight: 600; }
+.status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.dot-open { background: #2a9d8f; }
+.dot-limited { background: #e9c46a; }
+.dot-full { background: #e76f51; }
+
+/* ==========================================================================
+   BOOKING FORM - IN DEPTH
+   ========================================================================== */
+#booking {
+  background: radial-gradient(ellipse at 50% 0%, rgba(0,180,216,0.07) 0%, transparent 65%),
+              var(--deep);
+}
+.booking-layout { display: grid; grid-template-columns: 2fr 1.1fr; gap: 3rem; align-items: start; }
+.booking-form-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); padding: 3rem;
+  backdrop-filter: blur(20px);
+}
+.booking-sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+.sidebar-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); padding: 1.75rem;
+}
+.sidebar-card h4 { font-family: var(--ff-display); font-size: 1.1rem; font-weight: 700; color: var(--pearl); margin-bottom: 1rem; }
+.price-table { width: 100%; }
+.price-table tr { border-bottom: 1px solid var(--glass-border); }
+.price-table tr:last-child { border-bottom: none; }
+.price-table td { padding: 8px 4px; font-size: 0.86rem; }
+.price-table td:first-child { color: var(--muted); }
+.price-table td:last-child { color: var(--teal-lt); font-weight: 700; text-align: right; }
+.sidebar-hours { display: flex; flex-direction: column; gap: 0.6rem; }
+.sh-row { display: flex; justify-content: space-between; font-size: 0.84rem; padding: 6px 0; border-bottom: 1px solid var(--glass-border); }
+.sh-row:last-child { border-bottom: none; }
+.sh-day { color: var(--muted); }
+.sh-time { color: var(--pearl); font-weight: 500; }
+.sh-closed { color: var(--coral); }
+
+.form-steps { display: flex; gap: 0; margin-bottom: 2.5rem; }
+.fstep {
+  flex: 1; padding: 12px; text-align: center; position: relative;
+  border-bottom: 2px solid var(--glass-border); transition: border-color 0.3s;
+  cursor: pointer;
+}
+.fstep.active { border-color: var(--teal); }
+.fstep.done { border-color: var(--emerald); }
+.fstep-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.78rem; font-weight: 700; margin: 0 auto 4px;
+  color: var(--muted); transition: all 0.3s;
+}
+.fstep.active .fstep-num { background: var(--teal); color: #000; border-color: var(--teal); }
+.fstep.done .fstep-num { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+.fstep-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.fstep.active .fstep-label { color: var(--teal-lt); }
+
+.form-page { display: none; }
+.form-page.active { display: block; }
+.fg { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem; }
+.fg label { color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+.req { color: var(--coral); margin-left: 2px; }
+.fc {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: 12px 16px;
+  color: var(--pearl); font-size: 0.93rem; outline: none; width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.fc:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0,180,216,0.12); }
+.fc.err { border-color: var(--coral); }
+.fc option { background: var(--deep); }
+.fc-err { color: var(--coral); font-size: 0.76rem; display: none; }
+.fg.has-err .fc-err { display: block; }
+.fg.has-err .fc { border-color: var(--coral); }
+.fg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.fg2-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+.ticket-types { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem; }
+.ticket-opt {
+  border: 2px solid var(--glass-border); border-radius: var(--radius-sm);
+  padding: 1rem; cursor: pointer; transition: all 0.2s; background: var(--glass);
+  display: flex; flex-direction: column; gap: 4px; position: relative;
+}
+.ticket-opt.selected { border-color: var(--teal); background: rgba(0,180,216,0.08); }
+.ticket-opt input[type="radio"] { position: absolute; opacity: 0; }
+.ticket-opt .t-name { color: var(--pearl); font-weight: 600; font-size: 0.88rem; }
+.ticket-opt .t-price { color: var(--teal); font-family: var(--ff-display); font-size: 1.2rem; font-weight: 700; }
+.ticket-opt .t-desc { color: var(--muted); font-size: 0.72rem; }
+
+.add-ons { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+.addon-opt {
+  display: flex; align-items: center; gap: 1rem;
+  border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
+  padding: 1rem; cursor: pointer; transition: all 0.2s;
+  background: var(--glass);
+}
+.addon-opt:hover, .addon-opt.checked { background: var(--glass-hover); border-color: var(--teal); }
+.addon-opt input { accent-color: var(--teal); width: 16px; height: 16px; flex-shrink: 0; }
+.addon-icon { font-size: 1.4rem; flex-shrink: 0; }
+.addon-info { flex: 1; }
+.addon-info .ao-name { color: var(--pearl); font-weight: 600; font-size: 0.9rem; }
+.addon-info .ao-desc { color: var(--muted); font-size: 0.78rem; }
+.addon-price { color: var(--teal-lt); font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+
+.order-summary {
+  background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: 1.5rem; margin-top: 1.5rem;
+}
+.os-title { color: var(--pearl); font-weight: 700; margin-bottom: 1rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.os-line { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 5px 0; border-bottom: 1px solid rgba(0,180,216,0.06); }
+.os-line:last-child { border-bottom: none; padding-top: 10px; font-weight: 700; font-size: 0.95rem; }
+.os-line span:first-child { color: var(--muted); }
+.os-line span:last-child { color: var(--pearl); }
+.os-line:last-child span:last-child { color: var(--teal); font-size: 1.1rem; }
+
+.form-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; gap: 1rem; }
+.btn-prev {
+  background: transparent; border: 1px solid var(--glass-border);
+  color: var(--muted); padding: 12px 24px; border-radius: 100px;
+  font-size: 0.9rem; font-weight: 500; transition: all 0.2s;
+}
+.btn-prev:hover { border-color: var(--teal); color: var(--teal); }
+.btn-next, .btn-submit {
+  background: linear-gradient(135deg, var(--teal), var(--emerald));
+  color: #000; padding: 13px 32px; border-radius: 100px;
+  font-size: 0.93rem; font-weight: 700; border: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 0 20px rgba(0,180,216,0.3);
+}
+.btn-next:hover, .btn-submit:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 0 40px rgba(0,180,216,0.5); }
+
+/* ==========================================================================
+   VISIT INFO
+   ========================================================================== */
+#visit { background: var(--abyss); }
+.visit-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem; align-items: start; }
+.visit-info-col { display: flex; flex-direction: column; gap: 1.5rem; }
+.v-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); padding: 1.75rem;
+  display: flex; gap: 1.25rem; align-items: flex-start;
+  transition: border-color 0.3s;
+}
+.v-card:hover { border-color: rgba(0,180,216,0.35); }
+.v-icon {
+  width: 50px; height: 50px; border-radius: var(--radius-sm); flex-shrink: 0;
+  background: linear-gradient(135deg, var(--teal), var(--emerald));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; box-shadow: 0 0 20px rgba(0,180,216,0.25);
+}
+.v-card h4 { color: var(--pearl); font-weight: 700; margin-bottom: 0.5rem; }
+.v-card ul { display: flex; flex-direction: column; gap: 0.3rem; }
+.v-card ul li { color: var(--muted); font-size: 0.88rem; display: flex; align-items: center; gap: 0.5rem; }
+.v-card ul li .hi { color: var(--coral); }
+.v-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.7; }
+.map-col { display: flex; flex-direction: column; gap: 1.5rem; }
+.map-frame { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--glass-border); box-shadow: var(--shadow-deep); }
+.map-frame iframe { width: 100%; height: 400px; border: none; display: block; }
+.transport-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.transport-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: 1.25rem;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.transport-card .t-ic { font-size: 1.4rem; }
+.transport-card h5 { color: var(--pearl); font-size: 0.88rem; font-weight: 600; }
+.transport-card p { color: var(--muted); font-size: 0.78rem; }
+
+/* ==========================================================================
+   MEMBERSHIP SECTION
+   ========================================================================== */
+#membership { background: linear-gradient(180deg, var(--deep) 0%, var(--abyss) 100%); }
+.membership-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+.mem-card {
+  background: var(--glass); border: 2px solid var(--glass-border);
+  border-radius: var(--radius); padding: 2.5rem 2rem;
+  text-align: center; position: relative; overflow: hidden;
+  transition: transform 0.35s, box-shadow 0.35s, border-color 0.3s;
+}
+.mem-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-deep), var(--shadow-glow); }
+.mem-card.popular { border-color: var(--teal); }
+.popular-badge {
+  position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--teal), var(--emerald));
+  color: #000; font-size: 0.7rem; font-weight: 800;
+  padding: 4px 16px; border-radius: 0 0 10px 10px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.mem-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.mem-name { font-family: var(--ff-display); font-size: 1.4rem; font-weight: 700; color: var(--pearl); margin-bottom: 0.25rem; }
+.mem-price { font-family: var(--ff-display); font-size: 2.8rem; font-weight: 700; color: var(--teal); line-height: 1; margin: 0.75rem 0 0.25rem; }
+.mem-period { color: var(--muted); font-size: 0.8rem; margin-bottom: 1.5rem; }
+.mem-feats { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 2rem; text-align: left; }
+.mem-feat { display: flex; align-items: center; gap: 0.6rem; font-size: 0.84rem; color: var(--muted); }
+.mem-feat .chk { color: var(--emerald); font-size: 0.9rem; flex-shrink: 0; }
+.mem-feat .cross { color: var(--muted2); font-size: 0.9rem; flex-shrink: 0; }
+
+/* ==========================================================================
+   FEEDBACK FORM - IN DEPTH
+   ========================================================================== */
+#feedback { background: var(--deep); }
+.feedback-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: start; }
+.feedback-left { }
+.feedback-form-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); padding: 3rem;
+}
+.feedback-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.fb-stat {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: 1.25rem; text-align: center;
+}
+.fb-stat .fs-n { font-family: var(--ff-display); font-size: 2rem; font-weight: 700; color: var(--teal-lt); }
+.fb-stat .fs-l { color: var(--muted); font-size: 0.78rem; margin-top: 0.2rem; }
+.fb-rating-breakdown { margin-top: 2rem; }
+.fb-rating-breakdown h4 { color: var(--pearl); font-weight: 600; margin-bottom: 1rem; }
+.rating-bar-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.6rem; font-size: 0.82rem; }
+.rating-bar-row .stars { color: var(--gold); width: 60px; flex-shrink: 0; }
+.rating-bar-bg { flex: 1; height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+.rating-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold), var(--coral-lt)); }
+.rating-bar-row .pct { color: var(--muted); width: 36px; text-align: right; flex-shrink: 0; }
+
+.star-row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+.star { font-size: 2rem; cursor: pointer; color: rgba(255,255,255,0.12); transition: color 0.15s, transform 0.15s; line-height: 1; }
+.star.lit, .star.hover-lit { color: var(--gold); transform: scale(1.15); }
+
+.aspect-ratings { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+.aspect-rate { background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 1rem; }
+.aspect-rate label { color: var(--muted); font-size: 0.78rem; margin-bottom: 0.5rem; display: block; }
+.mini-stars { display: flex; gap: 3px; }
+.mstar { font-size: 1.1rem; cursor: pointer; color: rgba(255,255,255,0.12); transition: color 0.15s; }
+.mstar.on { color: var(--gold); }
+
+/* ==========================================================================
+   CONTACT
+   ========================================================================== */
+#contact { background: var(--abyss); }
+.contact-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 5rem; align-items: start; }
+.contact-details-col { }
+.contact-details-col .section-desc { margin-bottom: 2rem; }
+.contact-cards { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem; }
+.cc {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: 1.25rem;
+  display: flex; align-items: flex-start; gap: 1rem;
+  transition: border-color 0.2s;
+}
+.cc:hover { border-color: rgba(0,180,216,0.3); }
+.cc-icon {
+  width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+}
+.cc-label { color: var(--muted); font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 2px; }
+.cc-value { color: var(--pearl); font-size: 0.92rem; font-weight: 500; }
+.cc-sub { color: var(--muted2); font-size: 0.78rem; margin-top: 1px; }
+.social-links { display: flex; gap: 0.75rem; }
+.soc-btn {
+  width: 42px; height: 42px; border-radius: 10px;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; color: var(--muted); transition: all 0.2s;
+}
+.soc-btn:hover { background: var(--teal); border-color: var(--teal); color: #000; transform: translateY(-3px); }
+.map-mini { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--glass-border); margin-top: 1.5rem; }
+.map-mini iframe { width: 100%; height: 220px; border: none; display: block; }
+
+.contact-form-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); padding: 3rem;
+}
+.contact-form-card h3 { font-family: var(--ff-display); font-size: 1.5rem; font-weight: 700; color: var(--pearl); margin-bottom: 0.25rem; }
+.contact-form-card .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+.cf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+/* ==========================================================================
+   TESTIMONIALS
+   ========================================================================== */
+#testimonials { background: var(--deep); }
+.marquee-outer { overflow: hidden; mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%); }
+.marquee-tr { display: flex; gap: 1.5rem; animation: mticker 40s linear infinite; width: max-content; }
+.marquee-tr:hover { animation-play-state: paused; }
+@keyframes mticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+.testi-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); padding: 2rem; width: 340px; flex-shrink: 0;
+}
+.testi-stars { color: var(--gold); font-size: 1rem; margin-bottom: 1rem; letter-spacing: 2px; }
+.testi-text { color: var(--muted); font-size: 0.9rem; line-height: 1.7; font-style: italic; margin-bottom: 1.5rem; }
+.testi-text::before { content: '"'; font-family: var(--ff-display); font-size: 3rem; color: var(--teal); line-height: 0; vertical-align: -0.8rem; margin-right: 3px; }
+.testi-author { display: flex; align-items: center; gap: 0.75rem; }
+.testi-av {
+  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--teal), var(--emerald));
+  display: flex; align-items: center; justify-content: center;
+  color: #000; font-weight: 800; font-size: 0.9rem;
+}
+.testi-name { color: var(--pearl); font-size: 0.88rem; font-weight: 700; }
+.testi-role { color: var(--muted); font-size: 0.75rem; }
+
+/* ==========================================================================
+   FAQ SECTION
+   ========================================================================== */
+#faq { background: var(--abyss); }
+.faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.faq-item {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); overflow: hidden; cursor: pointer;
+  transition: border-color 0.2s;
+}
+.faq-item.open { border-color: rgba(0,180,216,0.35); }
+.faq-q {
+  padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+}
+.faq-q h4 { color: var(--pearl); font-size: 0.95rem; font-weight: 600; }
+.faq-icon {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--teal); font-size: 1rem; font-weight: 300;
+  transition: transform 0.3s, background 0.2s;
+}
+.faq-item.open .faq-icon { transform: rotate(45deg); background: var(--teal); color: #000; }
+.faq-a {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.4s ease, padding 0.3s;
+  color: var(--muted); font-size: 0.9rem; line-height: 1.7;
+  padding: 0 1.5rem;
+}
+.faq-item.open .faq-a { max-height: 300px; padding: 0 1.5rem 1.5rem; }
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+footer {
+  background: rgba(1,10,21,0.99); border-top: 1px solid var(--glass-border);
+  padding: 5rem 4% 2.5rem;
+}
+.footer-top { display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 4rem; }
+.footer-brand .nav-logo { margin-bottom: 1rem; }
+.footer-brand p { color: var(--muted); font-size: 0.86rem; line-height: 1.75; max-width: 300px; margin-bottom: 1.5rem; }
+.footer-award {
+  display: flex; align-items: center; gap: 0.75rem;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: 0.75rem 1rem; width: fit-content;
+}
+.footer-award .a-ic { font-size: 1.5rem; }
+.footer-award .a-t { font-size: 0.75rem; color: var(--muted); }
+.footer-award .a-n { font-size: 0.85rem; color: var(--gold); font-weight: 700; }
+.footer-col h5 { color: var(--pearl); font-weight: 700; margin-bottom: 1.25rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.footer-col ul { display: flex; flex-direction: column; gap: 0.6rem; }
+.footer-col ul li a { color: var(--muted); font-size: 0.86rem; transition: color 0.2s; display: flex; align-items: center; gap: 6px; }
+.footer-col ul li a:hover { color: var(--teal); }
+.footer-col ul li a::before { content: '›'; color: var(--glass-border); transition: color 0.2s; }
+.footer-col ul li a:hover::before { color: var(--teal); }
+.newsletter-form { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.nl-input {
+  flex: 1; background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: 100px; padding: 10px 16px; color: var(--pearl);
+  font-size: 0.84rem; outline: none;
+}
+.nl-input:focus { border-color: var(--teal); }
+.nl-input::placeholder { color: var(--muted2); }
+.nl-btn {
+  background: linear-gradient(135deg, var(--teal), var(--emerald));
+  color: #000; border: none; border-radius: 100px;
+  padding: 10px 20px; font-weight: 700; font-size: 0.82rem;
+  cursor: pointer; white-space: nowrap; transition: transform 0.2s;
+}
+.nl-btn:hover { transform: scale(1.05); }
+
+.footer-bottom {
+  border-top: 1px solid var(--glass-border); padding-top: 2rem;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+}
+.footer-bottom p { color: var(--muted2); font-size: 0.82rem; }
+.footer-links { display: flex; gap: 2rem; }
+.footer-links a { color: var(--muted2); font-size: 0.82rem; transition: color 0.2s; }
+.footer-links a:hover { color: var(--teal); }
+.certifications { display: flex; gap: 1rem; align-items: center; }
+.cert { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 8px; padding: 6px 12px; color: var(--muted2); font-size: 0.72rem; font-weight: 600; }
+
+/* ==========================================================================
+   MODAL
+   ========================================================================== */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(1,10,21,0.93);
+  backdrop-filter: blur(12px); z-index: 2000;
+  display: none; align-items: center; justify-content: center; padding: 2rem;
+}
+.modal-bg.open { display: flex; }
+.modal-box {
+  background: var(--deep); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); max-width: 720px; width: 100%;
+  max-height: 90vh; overflow-y: auto;
+  position: relative; animation: modalPop 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes modalPop { from{opacity:0;transform:scale(0.88) translateY(30px)} to{opacity:1;transform:scale(1) translateY(0)} }
+.modal-close-btn {
+  position: absolute; top: 1.5rem; right: 1.5rem;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  color: var(--muted); font-size: 1.1rem;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s; z-index: 1;
+}
+.modal-close-btn:hover { background: var(--coral); border-color: var(--coral); color: #fff; }
+.modal-hero-img { width: 100%; height: 280px; object-fit: cover; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.modal-content { padding: 2rem; }
+.modal-content h2 { font-family: var(--ff-display); font-size: 2rem; font-weight: 700; color: var(--pearl); margin-bottom: 4px; }
+.modal-content .sci { color: var(--teal); font-style: italic; font-size: 0.9rem; margin-bottom: 1.25rem; }
+.modal-desc { color: var(--muted); line-height: 1.75; margin-bottom: 1.5rem; }
+.modal-facts-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.5rem;
+}
+.mf { background: rgba(0,0,0,0.25); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 1rem; }
+.mf-key { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.25rem; }
+.mf-val { color: var(--pearl); font-size: 0.9rem; font-weight: 600; }
+.modal-conservation { background: var(--glass); border-left: 3px solid var(--teal); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+.modal-conservation p { color: var(--muted); font-size: 0.88rem; line-height: 1.65; }
+.modal-conservation strong { color: var(--teal-lt); }
+.modal-fun-facts h4 { color: var(--pearl); font-weight: 700; margin-bottom: 0.75rem; }
+.modal-fun-facts ul { display: flex; flex-direction: column; gap: 0.5rem; }
+.modal-fun-facts li { color: var(--muted); font-size: 0.88rem; display: flex; gap: 0.5rem; align-items: flex-start; }
+.modal-fun-facts li::before { content: '🐾'; flex-shrink: 0; }
+
+/* ==========================================================================
+   LIGHTBOX
+   ========================================================================== */
+.lightbox-bg {
+  position: fixed; inset: 0; background: rgba(1,10,21,0.97);
+  z-index: 3000; display: none; align-items: center; justify-content: center;
+  padding: 2rem;
+}
+.lightbox-bg.open { display: flex; }
+.lightbox-img { max-width: 100%; max-height: 85vh; object-fit: contain; border-radius: var(--radius); }
+.lb-close {
+  position: absolute; top: 1.5rem; right: 1.5rem; width: 48px; height: 48px;
+  border-radius: 50%; background: var(--glass); border: 1px solid var(--glass-border);
+  color: var(--pearl); font-size: 1.4rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: background 0.2s;
+}
+.lb-close:hover { background: var(--coral); }
+.lb-caption { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); color: var(--muted); font-size: 0.88rem; background: rgba(0,0,0,0.6); padding: 6px 16px; border-radius: 100px; white-space: nowrap; }
+
+/* ==========================================================================
+   TOAST
+   ========================================================================== */
+#toast-root {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 5000;
+  display: flex; flex-direction: column; gap: 0.75rem;
+}
+.toast {
+  display: flex; align-items: flex-start; gap: 1rem;
+  background: rgba(6,40,69,0.96); border: 1px solid var(--glass-border);
+  backdrop-filter: blur(24px); border-radius: var(--radius);
+  padding: 1.1rem 1.5rem; min-width: 320px; max-width: 400px;
+  box-shadow: var(--shadow-deep); animation: tIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative; overflow: hidden;
+}
+@keyframes tIn { from{opacity:0;transform:translateX(60px) scale(0.9)} to{opacity:1;transform:none} }
+.toast.out { animation: tOut 0.3s ease forwards; }
+@keyframes tOut { to{opacity:0;transform:translateX(60px) scale(0.9)} }
+.t-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 1px; }
+.t-body h5 { color: var(--pearl); font-size: 0.9rem; font-weight: 700; margin-bottom: 2px; }
+.t-body p { color: var(--muted); font-size: 0.8rem; line-height: 1.5; }
+.t-prog { position: absolute; bottom: 0; left: 0; height: 3px; animation: tProg 3.5s linear forwards; }
+.toast-ok .t-prog { background: linear-gradient(90deg, var(--emerald), var(--teal)); }
+.toast-err .t-prog { background: linear-gradient(90deg, var(--coral), var(--coral-lt)); }
+.toast-info .t-prog { background: linear-gradient(90deg, var(--teal), var(--violet)); }
+@keyframes tProg { from{width:100%} to{width:0%} }
+
+/* ==========================================================================
+   BACK TO TOP & MISC
+   ========================================================================== */
+#btt {
+  position: fixed; bottom: 2rem; left: 2rem;
+  width: 46px; height: 46px; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--teal), var(--emerald));
+  color: #000; font-size: 1.1rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s;
+  box-shadow: 0 4px 20px rgba(0,180,216,0.35);
+}
+#btt.show { opacity: 1; pointer-events: all; }
+#btt:hover { transform: translateY(-3px) scale(1.05); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:none} }
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .footer-top { grid-template-columns: 1fr 1fr 1fr; }
+  .membership-grid { grid-template-columns: 1fr 1fr; }
+  .stats-row { grid-template-columns: repeat(3, 1fr); }
+  .stat-box:nth-child(3) { border-right: none; }
+}
+@media (max-width: 1024px) {
+  .about-grid, .exhibits-intro, .visit-grid, .booking-layout, .feedback-layout, .contact-layout { grid-template-columns: 1fr; }
+  .about-img-float { display: none; }
+  .about-badge-float { left: 1rem; }
+}
+@media (max-width: 900px) {
+  .nav-center, .nav-phone { display: none; }
+  .hamburger { display: flex; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .faq-grid { grid-template-columns: 1fr; }
+  .events-intro-grid { grid-template-columns: 1fr; }
+  .modal-facts-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
+  .pad { padding: 5rem 5%; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .stat-box:nth-child(2) { border-right: none; }
+  .stat-box { border-right: none; border-bottom: 1px solid var(--glass-border); }
+  .animals-grid { grid-template-columns: 1fr; }
+  .events-grid { grid-template-columns: 1fr; }
+  .membership-grid { grid-template-columns: 1fr; }
+  .ticket-types { grid-template-columns: 1fr; }
+  .fg2, .fg2-3, .cf-grid { grid-template-columns: 1fr; }
+  .about-features { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; }
+  .feedback-stats { grid-template-columns: 1fr 1fr; }
+  .aspect-ratings { grid-template-columns: 1fr; }
+  .modal-facts-grid { grid-template-columns: 1fr; }
+  .transport-cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 440px) {
+  .hero-badges { gap: 0.75rem; }
+  .hero-badge { padding: 8px 12px; }
+  .booking-form-card { padding: 1.5rem; }
+  .feedback-form-card, .contact-form-card { padding: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<!-- SCROLL PROGRESS -->
+<div id="scroll-bar"></div>
+<!-- PARTICLE CANVAS -->
+<canvas id="ocean-canvas"></canvas>
+<!-- TOAST ROOT -->
+<div id="toast-root"></div>
+<!-- BTT -->
+<button id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- LIGHTBOX -->
+<div class="lightbox-bg" id="lightbox">
+  <button class="lb-close" onclick="closeLb()">✕</button>
+  <img class="lightbox-img" id="lb-img" src="" alt="">
+  <span class="lb-caption" id="lb-cap"></span>
+</div>
+
+<!-- ANIMAL MODAL -->
+<div class="modal-bg" id="animalModal">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="closeModal()">✕</button>
+    <img class="modal-hero-img" id="m-img" src="" alt="">
+    <div class="modal-content">
+      <div id="m-badges" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+      <h2 id="m-name"></h2>
+      <p class="sci" id="m-sci"></p>
+      <p class="modal-desc" id="m-desc"></p>
+      <div class="modal-facts-grid" id="m-facts"></div>
+      <div class="modal-conservation" id="m-conserve"></div>
+      <div class="modal-fun-facts" id="m-fun"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     NAVIGATION
+     ========================================================================== -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">
+    <div class="logo-mark">🐳</div>
+    <span>Nexus<span class="accent">Aquarium</span></span>
+  </a>
+  <div class="nav-center">
+    <a href="#about" class="nav-link">About</a>
+    <a href="#animals" class="nav-link">Marine Life</a>
+    <a href="#species" class="nav-link">Species</a>
+    <a href="#gallery" class="nav-link">Gallery</a>
+    <a href="#events" class="nav-link">Events</a>
+    <a href="#membership" class="nav-link">Membership</a>
+    <a href="#visit" class="nav-link">Visit</a>
+    <a href="#feedback" class="nav-link">Feedback</a>
+    <a href="#contact" class="nav-link">Contact</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-phone">📞 <span>+1 (202) 555-0175</span></div>
+    <a href="#booking" class="btn-book-nav">Book Tickets</a>
+  </div>
+  <button class="hamburger" id="ham"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-nav" id="mobileNav">
+  <a href="#about" class="m-link">About Us</a>
+  <a href="#animals" class="m-link">Marine Life</a>
+  <a href="#species" class="m-link">Species Database</a>
+  <a href="#gallery" class="m-link">Gallery</a>
+  <a href="#events" class="m-link">Events & Programs</a>
+  <a href="#membership" class="m-link">Membership</a>
+  <a href="#visit" class="m-link">Visit Information</a>
+  <a href="#feedback" class="m-link">Feedback</a>
+  <a href="#contact" class="m-link">Contact</a>
+  <a href="#booking" class="btn-primary m-book">🎟️ Book Tickets</a>
+</div>
+
+<!-- ==========================================================================
+     HERO
+     ========================================================================== -->
+<section id="hero">
+  <div class="hero-bg">
+    <video autoplay muted loop playsinline
+      poster="https://images.pexels.com/photos/1076758/pexels-photo-1076758.jpeg">
+      <source src="https://videos.pexels.com/video-files/1456541/1456541-uhd_2560_1440_24fps.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><span class="dot"></span>Washington DC's #1 Aquarium — Est. 1998</div>
+    <h1 class="hero-title">
+      <span class="italic">Discover</span><br>
+      <strong class="teal-grad">The Deep Blue</strong>
+    </h1>
+    <p class="hero-sub">Step into a living ocean. Nexus Aquarium immerses you in 40 breathtaking exhibits spanning 2 million gallons of water, home to over 500 extraordinary marine species from every ocean on Earth.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" > <a href="#events">🎟️ Book Your Visit</a> </button>
+      <button class="btn-outline" > <a href="#animals">🐠 Explore Marine Life</a> </button>
+    </div>
+    <div class="hero-badges">
+      <div class="hero-badge">
+        <span class="b-icon">🐟</span>
+        <div class="b-text"><div class="b-num">500+</div><div class="b-lbl">Marine Species</div></div>
+      </div>
+      <div class="hero-badge">
+        <span class="b-icon">🌊</span>
+        <div class="b-text"><div class="b-num">2M</div><div class="b-lbl">Gallons of Water</div></div>
+      </div>
+      <div class="hero-badge">
+        <span class="b-icon">🏆</span>
+        <div class="b-text"><div class="b-num">#1</div><div class="b-lbl">Rated in DC</div></div>
+      </div>
+      <div class="hero-badge">
+        <span class="b-icon">🎓</span>
+        <div class="b-text"><div class="b-num">1M+</div><div class="b-lbl">Annual Visitors</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll-hint"><div class="scroll-line"></div>Scroll to explore</div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="ticker"></div>
+</div>
+
+<!-- ==========================================================================
+     ABOUT
+     ========================================================================== -->
+<section id="about" class="pad">
+  <div class="max-w">
+    <div class="about-grid">
+      <div class="about-img-wrap rev left">
+        <div class="about-img-main">
+          <img src="https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=900&q=80" alt="Aquarium interior" loading="lazy">
+        </div>
+        <div class="about-img-float">
+          <img src="https://images.unsplash.com/photo-1583212292454-1fe6229603b7?w=400&q=80" alt="Clownfish" loading="lazy">
+        </div>
+        <div class="about-badge-float">
+          <div class="num">25+</div>
+          <div class="lbl">Years of<br>Excellence</div>
+        </div>
+      </div>
+      <div class="about-text rev right">
+        <div class="section-label">About Nexus Aquarium</div>
+        <h2 class="section-title" style="margin-bottom:1rem">A <em>World-Class</em><br>Ocean Experience</h2>
+        <p class="section-desc" style="margin-bottom:1.5rem">Founded in 1998 on the banks of the Potomac River, Nexus Aquarium has grown from a modest 10-tank facility into one of the most celebrated marine life destinations in the United States. Our mission is simple: to inspire a deep love and respect for the world's oceans through education, conservation, and unforgettable encounters.</p>
+        <p class="section-desc" style="margin-bottom:2rem">We are home to over 500 species of marine life across 40 meticulously designed exhibits — from the warm Caribbean reef to the frigid Antarctic depths. Our team of 200+ marine biologists, educators, and conservationists work tirelessly to ensure every animal thrives, every visitor learns, and every experience lingers long after you leave.</p>
+        <div class="about-features">
+          <div class="about-feat rev d1">
+            <span class="icon">🔬</span>
+            <div><h5>Marine Research Centre</h5><p>On-site research lab conducting groundbreaking ocean science</p></div>
+          </div>
+          <div class="about-feat rev d2">
+            <span class="icon">🌱</span>
+            <div><h5>Conservation Programs</h5><p>Active breeding & rescue programs for 12 endangered species</p></div>
+          </div>
+          <div class="about-feat rev d3">
+            <span class="icon">🎓</span>
+            <div><h5>Education Centre</h5><p>STEM-aligned programs for schools, colleges and families</p></div>
+          </div>
+          <div class="about-feat rev d4">
+            <span class="icon">♿</span>
+            <div><h5>Fully Accessible</h5><p>Wheelchair accessible with audio guides in 8 languages</p></div>
+          </div>
+        </div>
+      
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAND -->
+<div class="stats-band">
+  <div class="stats-row max-w">
+    <div class="stat-box rev"><span class="n" data-count="500">0</span><div class="l">Marine Species</div><div class="sub">Across 40 exhibits</div></div>
+    <div class="stat-box rev d1"><span class="n" data-count="2">0</span><div class="l">Million Gallons</div><div class="sub">Of ocean water</div></div>
+    <div class="stat-box rev d2"><span class="n" data-count="40">0</span><div class="l">Exhibits</div><div class="sub">Themed environments</div></div>
+    <div class="stat-box rev d3"><span class="n" data-count="200">0</span><div class="l">Expert Staff</div><div class="sub">Marine biologists & educators</div></div>
+    <div class="stat-box rev d4"><span class="n" data-count="1">0</span><div class="l">Million Visitors</div><div class="sub">Per year</div></div>
+    <div class="stat-box rev d5"><span class="n" data-count="25">0</span><div class="l">Years Old</div><div class="sub">Founded in 1998</div></div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     ANIMALS / EXHIBITS
+     ========================================================================== -->
+<section id="animals" class="pad">
+  <div class="max-w">
+    <div class="exhibits-intro">
+      <div class="rev">
+        <div class="section-label">Marine Life Collection</div>
+        <h2 class="section-title">Meet Our <em>500+</em><br>Ocean Residents</h2>
+        <p class="section-desc" style="margin-top:1rem">From the tiniest seahorse to the majestic manta ray, our collection spans every ocean zone on Earth. Click any animal to learn more about their biology, conservation status, habitat, and the fascinating secrets of their underwater world.</p>
+      </div>
+      <div class="exhibit-quick-facts rev right">
+        <div class="qf-item"><div class="qf-val">🦈 45</div><div class="qf-key">Shark Species</div></div>
+        <div class="qf-item"><div class="qf-val">🐬 6</div><div class="qf-key">Dolphin Species</div></div>
+        <div class="qf-item"><div class="qf-val">🪸 120+</div><div class="qf-key">Reef Inhabitants</div></div>
+        <div class="qf-item"><div class="qf-val">🐢 8</div><div class="qf-key">Sea Turtle Species</div></div>
+        <div class="qf-item"><div class="qf-val">🦑 30+</div><div class="qf-key">Cephalopod Species</div></div>
+        <div class="qf-item"><div class="qf-val">🐋 3</div><div class="qf-key">Whale Species</div></div>
+      </div>
+    </div>
+
+    <div class="filter-bar rev">
+      <span class="filter-label">Filter by:</span>
+      <button class="ftag on" data-f="all">All Animals</button>
+      <button class="ftag" data-f="shark">Sharks</button>
+      <button class="ftag" data-f="mammal">Mammals</button>
+      <button class="ftag" data-f="fish">Tropical Fish</button>
+      <button class="ftag" data-f="reptile">Reptiles</button>
+      <button class="ftag" data-f="invertebrate">Invertebrates</button>
+      <button class="ftag" data-f="ray">Rays</button>
+      <button class="ftag" data-f="endangered">⚠️ Endangered</button>
+    </div>
+
+    <div class="animals-grid" id="animalsGrid"></div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     SPECIES TABLE
+     ========================================================================== -->
+<section id="species" class="pad">
+  <div class="max-w">
+    <div class="section-header center rev">
+      <div class="section-label">Scientific Classification</div>
+      <h2 class="section-title">Complete <em>Species Database</em></h2>
+      <p class="section-desc">Explore our comprehensive registry of all 500+ marine species housed at Nexus Aquarium, complete with taxonomy, habitat data, diet information, and IUCN conservation status ratings.</p>
+    </div>
+
+    <div class="species-controls rev">
+      <input class="species-search" type="text" id="speciesSearch" placeholder="🔍  Search species by name, habitat, diet…" oninput="filterSpecies()">
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button class="ftag on" data-sf="all" onclick="setSpeciesFilter(this,'all')">All</button>
+        <button class="ftag" data-sf="Fish" onclick="setSpeciesFilter(this,'Fish')">Fish</button>
+        <button class="ftag" data-sf="Mammal" onclick="setSpeciesFilter(this,'Mammal')">Mammals</button>
+        <button class="ftag" data-sf="Reptile" onclick="setSpeciesFilter(this,'Reptile')">Reptiles</button>
+        <button class="ftag" data-sf="Invertebrate" onclick="setSpeciesFilter(this,'Invertebrate')">Invertebrates</button>
+        <button class="ftag" data-sf="Endangered" onclick="setSpeciesFilter(this,'Endangered')">Endangered</button>
+      </div>
+    </div>
+
+    <div class="table-container rev">
+      <div style="overflow-x:auto">
+        <table class="sp-table" id="speciesTable">
+          <thead>
+            <tr>
+              <th onclick="sortTable(0)">Common Name <span class="sort-icon">⇅</span></th>
+              <th onclick="sortTable(1)">Scientific Name <span class="sort-icon">⇅</span></th>
+              <th onclick="sortTable(2)">Category <span class="sort-icon">⇅</span></th>
+              <th onclick="sortTable(3)">Habitat Zone <span class="sort-icon">⇅</span></th>
+              <th onclick="sortTable(4)">Diet <span class="sort-icon">⇅</span></th>
+              <th onclick="sortTable(5)">Lifespan <span class="sort-icon">⇅</span></th>
+              <th onclick="sortTable(6)">Max Size <span class="sort-icon">⇅</span></th>
+              <th>Tank / Exhibit</th>
+              <th onclick="sortTable(8)">Status <span class="sort-icon">⇅</span></th>
+            </tr>
+          </thead>
+          <tbody id="speciesTbody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer-bar">
+        <span id="speciesCount">Showing all species</span>
+        <div class="legend-pills">
+          <span class="tag-pill tag-cr">CR – Critically Endangered</span>
+          <span class="tag-pill tag-en">EN – Endangered</span>
+          <span class="tag-pill tag-vu">VU – Vulnerable</span>
+          <span class="tag-pill tag-nt">NT – Near Threatened</span>
+          <span class="tag-pill tag-lc">LC – Least Concern</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     GALLERY
+     ========================================================================== -->
+<section id="gallery" class="pad">
+  <div class="max-w">
+    <div class="section-header rev">
+      <div class="section-label">Photo & Video Gallery</div>
+      <h2 class="section-title">Aquarium <em>Sightseeing</em></h2>
+      <p class="section-desc">Browse stunning imagery from our exhibits, behind-the-scenes feeding sessions, children's programs, and the architectural wonders of our facility. Click any image to view full size.</p>
+    </div>
+    <div class="gallery-tabs rev">
+      <button class="gtab on" data-gt="all">All Photos</button>
+      <button class="gtab" data-gt="exhibits">Exhibits</button>
+      <button class="gtab" data-gt="animals">Animals</button>
+      <button class="gtab" data-gt="events">Events</button>
+      <button class="gtab" data-gt="facility">Facility</button>
+      <button class="gtab" data-gt="underwater">Underwater</button>
+    </div>
+    <div class="masonry" id="galleryMasonry"></div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     EVENTS
+     ========================================================================== -->
+<section id="events" class="pad">
+  <div class="max-w">
+    <div class="section-header center rev">
+      <div class="section-label">Events & Programs</div>
+      <h2 class="section-title">Unforgettable <em>Experiences</em></h2>
+      <p class="section-desc">From thrilling shark feeds to children's discovery workshops and expert-led night dives — there's always something extraordinary happening at Nexus Aquarium.</p>
+    </div>
+
+    <div class="events-intro-grid">
+      <div class="event-stat-card rev"><div class="e-icon">📅</div><h3>365</h3><p>Days of programming<br>all year round</p></div>
+      <div class="event-stat-card rev d1"><div class="e-icon">👦</div><h3>50+</h3><p>Children's programs<br>per month</p></div>
+      <div class="event-stat-card rev d2"><div class="e-icon">🏫</div><h3>200+</h3><p>School groups<br>hosted annually</p></div>
+    </div>
+
+    <div class="events-type-toggle rev">
+      <button class="e-toggle on" data-et="all" onclick="toggleEvents(this,'all')">All Events</button>
+      <button class="e-toggle" data-et="children" onclick="toggleEvents(this,'children')">👦 Children</button>
+      <button class="e-toggle" data-et="general" onclick="toggleEvents(this,'general')">🎭 General</button>
+      <button class="e-toggle" data-et="tour" onclick="toggleEvents(this,'tour')">🔭 Tours</button>
+    </div>
+
+    <div class="events-grid" id="eventsGrid"></div>
+
+    <div class="schedule-section rev">
+      <h3 class="schedule-title">📋 Weekly Schedule — Live Shows & Feeding Times</h3>
+      <div class="schedule-table-wrap">
+        <table class="sched-table" id="schedTable"></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     BOOKING
+     ========================================================================== -->
+<section id="booking" class="pad">
+  <div class="max-w">
+    <div class="section-header center rev">
+      <div class="section-label">Online Booking</div>
+      <h2 class="section-title">Reserve Your <em>Ocean Adventure</em></h2>
+      <p class="section-desc">Book your tickets online for guaranteed entry and the best prices. Group bookings, school visits, and event packages available.</p>
+    </div>
+
+    <div class="booking-layout">
+      <div class="booking-form-card rev left">
+        <div class="form-steps">
+          <div class="fstep active" id="step1"><div class="fstep-num">1</div><div class="fstep-label">Details</div></div>
+          <div class="fstep" id="step2"><div class="fstep-num">2</div><div class="fstep-label">Tickets</div></div>
+          <div class="fstep" id="step3"><div class="fstep-num">3</div><div class="fstep-label">Add-Ons</div></div>
+          <div class="fstep" id="step4"><div class="fstep-num">4</div><div class="fstep-label">Confirm</div></div>
+        </div>
+
+        <!-- Step 1: Personal Details -->
+        <div class="form-page active" id="fp1">
+          <h3 style="font-family:var(--ff-display);font-size:1.4rem;color:var(--pearl);margin-bottom:1.5rem">Personal Information</h3>
+          <div class="fg2">
+            <div class="fg" id="fg-fname"><label>First Name <span class="req">*</span></label><input class="fc" type="text" id="fname" placeholder="John"><span class="fc-err">Required</span></div>
+            <div class="fg" id="fg-lname"><label>Last Name <span class="req">*</span></label><input class="fc" type="text" id="lname" placeholder="Doe"><span class="fc-err">Required</span></div>
+          </div>
+          <div class="fg" id="fg-email"><label>Email Address <span class="req">*</span></label><input class="fc" type="email" id="bemail" placeholder="john@example.com"><span class="fc-err">Enter a valid email</span></div>
+          <div class="fg2">
+            <div class="fg" id="fg-phone"><label>Phone Number <span class="req">*</span></label><input class="fc" type="tel" id="bphone" placeholder="+1 (202) 555-0100"><span class="fc-err">Enter a valid phone</span></div>
+            <div class="fg" id="fg-country"><label>Country</label><select class="fc" id="bcountry"><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Germany</option><option>France</option><option>India</option><option>Other</option></select></div>
+          </div>
+          <div class="fg" id="fg-date"><label>Visit Date <span class="req">*</span></label><input class="fc" type="date" id="bdate"><span class="fc-err">Select a future date</span></div>
+          <div class="fg2">
+            <div class="fg" id="fg-time"><label>Preferred Entry Time <span class="req">*</span></label><select class="fc" id="btime"><option value="">Select time slot</option><option>9:00 AM – 10:00 AM</option><option>10:00 AM – 11:00 AM</option><option>11:00 AM – 12:00 PM</option><option>12:00 PM – 1:00 PM</option><option>1:00 PM – 2:00 PM</option><option>2:00 PM – 3:00 PM</option><option>3:00 PM – 4:00 PM</option><option>4:00 PM – 5:00 PM</option></select><span class="fc-err">Select a time slot</span></div>
+            <div class="fg"><label>Group Type</label><select class="fc" id="bgrouptype"><option value="">Select group type</option><option>Individual / Family</option><option>School Group</option><option>Corporate / Team</option><option>Birthday Party</option><option>Special Event</option></select></div>
+          </div>
+          <div class="fg"><label>Special Requirements or Accessibility Needs</label><textarea class="fc" id="bspecial" rows="3" placeholder="Wheelchair access, hearing loops, dietary requirements for café, etc."></textarea></div>
+          <div class="fg"><label style="flex-direction:row;align-items:flex-start;gap:0.75rem;display:flex;cursor:pointer"><input type="checkbox" id="bnewsletter" style="accent-color:var(--teal);margin-top:3px"> <span style="font-size:0.84rem;color:var(--muted)">Sign me up for exclusive offers, event previews and conservation news.</span></label></div>
+          <div class="form-nav"><span></span><button class="btn-next" onclick="goStep(2)">Next: Choose Tickets →</button></div>
+        </div>
+
+        <!-- Step 2: Ticket Selection -->
+        <div class="form-page" id="fp2">
+          <h3 style="font-family:var(--ff-display);font-size:1.4rem;color:var(--pearl);margin-bottom:1.5rem">Choose Your Tickets</h3>
+          <div class="ticket-types" id="ticketTypes"></div>
+          <div class="fg2">
+            <div class="fg" id="fg-adults"><label>Adults (18+) <span class="req">*</span></label><input class="fc" type="number" id="badults" min="0" max="20" value="1" oninput="updateSummary()"><span class="fc-err">At least 1 ticket required</span></div>
+            <div class="fg"><label>Children (3–17)</label><input class="fc" type="number" id="bchildren" min="0" max="20" value="0" oninput="updateSummary()"></div>
+            <div class="fg"><label>Seniors (65+)</label><input class="fc" type="number" id="bseniors" min="0" max="20" value="0" oninput="updateSummary()"></div>
+            <div class="fg"><label>Toddlers (Under 3)</label><input class="fc" type="number" id="btoddlers" min="0" max="10" value="0"><span style="font-size:0.74rem;color:var(--emerald)">✓ Always free</span></div>
+          </div>
+          <div class="fg"><label>Select Event / Experience (optional)</label><select class="fc" id="bevent"><option value="">General Admission Only</option><option data-price="45">+ Night Dive Experience (+$45)</option><option data-price="35">+ Dolphin Encounter (+$35)</option><option data-price="28">+ Shark Feed Show (+$28)</option><option data-price="22">+ Behind-the-Scenes Tour (+$22)</option><option data-price="60">+ Full Day Explorer Pass (+$60)</option></select></div>
+          <div class="fg"><label>Promo Code</label><div style="display:flex;gap:0.75rem"><input class="fc" type="text" id="bpromo" placeholder="Enter promo code" style="flex:1"><button onclick="applyPromo()" style="background:var(--glass);border:1px solid var(--glass-border);color:var(--teal);padding:12px 18px;border-radius:var(--radius-sm);font-weight:600;cursor:pointer;white-space:nowrap;transition:all 0.2s" onmouseover="this.style.borderColor='var(--teal)'" onmouseout="this.style.borderColor='var(--glass-border)'">Apply</button></div></div>
+          <div class="order-summary" id="orderSummary">
+            <div class="os-title">Order Summary</div>
+            <div id="os-lines"></div>
+          </div>
+          <div class="form-nav"><button class="btn-prev" onclick="goStep(1)">← Back</button><button class="btn-next" onclick="goStep(3)">Next: Add-Ons →</button></div>
+        </div>
+
+        <!-- Step 3: Add-Ons -->
+        <div class="form-page" id="fp3">
+          <h3 style="font-family:var(--ff-display);font-size:1.4rem;color:var(--pearl);margin-bottom:0.5rem">Enhance Your Visit</h3>
+          <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1.5rem">Add premium experiences and keepsakes to make your visit unforgettable.</p>
+          <div class="add-ons" id="addOnsList"></div>
+          <div class="fg"><label>Dietary Preference for Café Voucher</label><select class="fc" id="bmealpref"><option value="">No meal voucher needed</option><option>Standard (No restrictions)</option><option>Vegetarian</option><option>Vegan</option><option>Gluten-Free</option><option>Halal</option><option>Kosher</option></select></div>
+          <div class="order-summary" id="orderSummary3">
+            <div class="os-title">Updated Summary</div>
+            <div id="os-lines3"></div>
+          </div>
+          <div class="form-nav"><button class="btn-prev" onclick="goStep(2)">← Back</button><button class="btn-next" onclick="goStep(4)">Review & Confirm →</button></div>
+        </div>
+
+        <!-- Step 4: Confirm -->
+        <div class="form-page" id="fp4">
+          <h3 style="font-family:var(--ff-display);font-size:1.4rem;color:var(--pearl);margin-bottom:1.5rem">Review & Confirm</h3>
+          <div id="reviewSummary" style="background:rgba(0,0,0,0.2);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:1.5rem;margin-bottom:1.5rem"></div>
+          <div class="fg" id="fg-agree">
+            <label style="display:flex;align-items:flex-start;gap:0.75rem;cursor:pointer">
+              <input type="checkbox" id="bagree" style="accent-color:var(--teal);margin-top:3px">
+              <span style="font-size:0.86rem;color:var(--muted)">I agree to the <a href="#" style="color:var(--teal)">Terms & Conditions</a>, <a href="#" style="color:var(--teal)">Privacy Policy</a>, and <a href="#" style="color:var(--teal)">Cancellation Policy</a>. I understand that tickets are non-refundable within 48 hours of the visit date.</span>
+            </label>
+            <span class="fc-err" id="agree-err" style="display:none">You must agree to continue</span>
+          </div>
+          <div class="fg">
+            <label style="display:flex;align-items:flex-start;gap:0.75rem;cursor:pointer">
+              <input type="checkbox" id="bage13" style="accent-color:var(--teal);margin-top:3px">
+              <span style="font-size:0.86rem;color:var(--muted)">I confirm that all visitors under 13 will be accompanied by an adult at all times.</span>
+            </label>
+          </div>
+          <div class="form-nav">
+            <button class="btn-prev" onclick="goStep(3)">← Back</button>
+            <button class="btn-submit" id="submitBooking" onclick="submitBooking()">🎟️ Complete Booking</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="booking-sidebar rev right">
+        <div class="sidebar-card">
+          <h4>💰 Ticket Prices</h4>
+          <table class="price-table">
+            <tr><td>Adult (18–64)</td><td>$28.00</td></tr>
+            <tr><td>Child (3–17)</td><td>$18.00</td></tr>
+            <tr><td>Senior (65+)</td><td>$22.00</td></tr>
+            <tr><td>Toddler (under 3)</td><td>FREE</td></tr>
+            <tr><td>Family Pack (2A+2C)</td><td>$72.00</td></tr>
+            <tr><td>School Group (per student)</td><td>$12.00</td></tr>
+            <tr><td>Members</td><td>FREE</td></tr>
+          </table>
+        </div>
+        <div class="sidebar-card">
+          <h4>🕐 Opening Hours</h4>
+          <div class="sidebar-hours">
+            <div class="sh-row"><span class="sh-day">Monday – Friday</span><span class="sh-time">9:00 AM – 7:00 PM</span></div>
+            <div class="sh-row"><span class="sh-day">Saturday</span><span class="sh-time">8:00 AM – 9:00 PM</span></div>
+            <div class="sh-row"><span class="sh-day">Sunday</span><span class="sh-time">10:00 AM – 6:00 PM</span></div>
+            <div class="sh-row"><span class="sh-day">Public Holidays</span><span class="sh-time sh-closed">Reduced Hours</span></div>
+            <div class="sh-row"><span class="sh-day">Christmas Day</span><span class="sh-time sh-closed">Closed</span></div>
+          </div>
+        </div>
+        <div class="sidebar-card">
+          <h4>📍 Location</h4>
+          <p style="color:var(--muted);font-size:0.86rem;line-height:1.7;margin-bottom:0.75rem">1800 Pennsylvania Ave NW<br>Washington, DC 20006, USA</p>
+          <p style="color:var(--muted);font-size:0.82rem">🚇 Metro: Farragut West (Blue/Orange/Silver Line)<br>🚌 Bus: 38B, 42, D1<br>🚗 Parking: On-site garage ($15/day)</p>
+        </div>
+        <div class="sidebar-card" style="background:linear-gradient(135deg,rgba(0,180,216,0.08),rgba(42,157,143,0.08));border-color:rgba(0,180,216,0.3)">
+          <h4 style="color:var(--teal-lt)">✅ Booking Guarantee</h4>
+          <ul style="display:flex;flex-direction:column;gap:0.5rem">
+            <li style="color:var(--muted);font-size:0.84rem;display:flex;gap:0.5rem">✓ Instant confirmation by email</li>
+            <li style="color:var(--muted);font-size:0.84rem;display:flex;gap:0.5rem">✓ Free date change up to 48hrs before</li>
+            <li style="color:var(--muted);font-size:0.84rem;display:flex;gap:0.5rem">✓ Best price guarantee</li>
+            <li style="color:var(--muted);font-size:0.84rem;display:flex;gap:0.5rem">✓ Skip the ticket queue</li>
+            <li style="color:var(--muted);font-size:0.84rem;display:flex;gap:0.5rem">✓ Secure encrypted payment</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     VISIT INFO
+     ========================================================================== -->
+<section id="visit" class="pad">
+  <div class="max-w">
+    <div class="section-header center rev">
+      <div class="section-label">Plan Your Visit</div>
+      <h2 class="section-title">Everything You Need to <em>Know</em></h2>
+      <p class="section-desc">From opening times and parking to group bookings and accessibility — we've covered everything to make your visit smooth and memorable.</p>
+    </div>
+    <div class="visit-grid">
+      <div class="visit-info-col">
+        <div class="v-card rev">
+          <div class="v-icon">🕐</div>
+          <div>
+            <h4>Opening Hours</h4>
+            <ul>
+              <li>Monday – Friday: <strong style="color:var(--pearl)">9:00 AM – 7:00 PM</strong></li>
+              <li>Saturday: <strong style="color:var(--pearl)">8:00 AM – 9:00 PM</strong> (Extended)</li>
+              <li>Sunday: <strong style="color:var(--pearl)">10:00 AM – 6:00 PM</strong></li>
+              <li>Bank Holidays: <strong style="color:var(--gold)">10:00 AM – 5:00 PM</strong></li>
+              <li class="hi">Christmas Day & New Year's Day: <strong>Closed</strong></li>
+              <li>Last entry is 1 hour before closing time.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="v-card rev d1">
+          <div class="v-icon">📍</div>
+          <div>
+            <h4>Address & Directions</h4>
+            <p>1800 Pennsylvania Ave NW, Washington, DC 20006, United States.<br><br>Located in the heart of Washington DC, just steps from the National Mall and minutes from the White House. Easily accessible by Metro, bus, car, or bicycle.</p>
+          </div>
+        </div>
+        <div class="v-card rev d2">
+          <div class="v-icon">🚗</div>
+          <div>
+            <h4>Getting Here</h4>
+            <ul>
+              <li>🚇 Metro: Farragut West or Foggy Bottom (Blue/Orange/Silver)</li>
+              <li>🚌 Bus: Lines 38B, 42, D1 — stop directly outside</li>
+              <li>🚗 Parking: On-site multi-storey garage — $15/day, $8 after 3PM</li>
+              <li>🚲 Capital Bikeshare dock at main entrance</li>
+              <li>✈️ Reagan National Airport: 20 min by Metro</li>
+            </ul>
+          </div>
+        </div>
+        <div class="v-card rev d3">
+          <div class="v-icon">♿</div>
+          <div>
+            <h4>Accessibility</h4>
+            <ul>
+              <li>Fully wheelchair accessible — all levels via lift</li>
+              <li>Audio guides available in 8 languages</li>
+              <li>BSL/ASL interpreted shows every Saturday 2PM</li>
+              <li>Tactile exhibits for visually impaired visitors</li>
+              <li>Quiet hours: Wednesdays 9–11 AM for sensory needs</li>
+              <li>Service animals welcome throughout</li>
+            </ul>
+          </div>
+        </div>
+        <div class="v-card rev d4">
+          <div class="v-icon">🍽️</div>
+          <div>
+            <h4>Food, Shops & Facilities</h4>
+            <ul>
+              <li>🍴 The Deep Blue Café — full menu, kids meals, vegan options</li>
+              <li>☕ Coral Cove Coffee — Level 1 & Level 3</li>
+              <li>🛍️ Ocean Discovery Gift Shop — souvenirs, books, toys</li>
+              <li>🚻 Restrooms on every level (including family & accessible)</li>
+              <li>🧒 Dedicated baby-changing facilities</li>
+              <li>🔒 Secure locker hire available — $5/half day</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="map-col rev right">
+        <div class="map-frame">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3105.09!2d-77.0377!3d38.8951!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89b7b7bce5f7f7f7%3A0x1!2sWashington%2C+DC+20006!5e0!3m2!1sen!2sus!4v1700000000000" allowfullscreen loading="lazy" title="Nexus Aquarium Map"></iframe>
+        </div>
+        <div class="transport-cards">
+          <div class="transport-card"><span class="t-ic">🚇</span><div><h5>Metro</h5><p>Farragut West — 3 min walk</p></div></div>
+          <div class="transport-card"><span class="t-ic">🚌</span><div><h5>Bus</h5><p>Lines 38B, 42, D1</p></div></div>
+          <div class="transport-card"><span class="t-ic">🚗</span><div><h5>Parking</h5><p>On-site garage $15/day</p></div></div>
+          <div class="transport-card"><span class="t-ic">🚲</span><div><h5>Cycle</h5><p>Bikeshare dock at entrance</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     MEMBERSHIP
+     ========================================================================== -->
+<section id="membership" class="pad">
+  <div class="max-w">
+    <div class="section-header center rev">
+      <div class="section-label">Annual Membership</div>
+      <h2 class="section-title">Join the <em>Ocean Family</em></h2>
+      <p class="section-desc">Members enjoy unlimited visits, exclusive events, discounts, and the satisfaction of directly funding our marine conservation work. Choose the plan that works for you.</p>
+    </div>
+    <div class="membership-grid" id="membershipGrid"></div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     TESTIMONIALS
+     ========================================================================== -->
+<section id="testimonials" class="pad-sm">
+  <div class="max-w">
+    <div class="section-header center rev">
+      <div class="section-label">Visitor Reviews</div>
+      <h2 class="section-title">What Our <em>Visitors Say</em></h2>
+    </div>
+  </div>
+  <div class="marquee-outer"><div class="marquee-tr" id="marqueeRow"></div></div>
+</section>
+
+<!-- ==========================================================================
+     FEEDBACK
+     ========================================================================== -->
+<section id="feedback" class="pad">
+  <div class="max-w">
+    <div class="section-header center rev">
+      <div class="section-label">Share Your Experience</div>
+      <h2 class="section-title">Your <em>Feedback</em> Matters</h2>
+      <p class="section-desc">Every piece of feedback directly shapes how we improve Nexus Aquarium for future visitors. We read every single response and act on it.</p>
+    </div>
+    <div class="feedback-layout">
+      <div class="feedback-form-card rev left">
+        <h3 style="font-family:var(--ff-display);font-size:1.6rem;font-weight:700;color:var(--pearl);margin-bottom:0.25rem">Leave a Review</h3>
+        <p style="color:var(--muted);margin-bottom:2rem;font-size:0.9rem">Takes just 2 minutes. Your honest feedback helps thousands of future visitors.</p>
+        <form id="feedbackForm" novalidate>
+          <div class="fg2">
+            <div class="fg" id="ffg-fname"><label>First Name <span class="req">*</span></label><input class="fc" id="ff-fname" type="text" placeholder="Your name"><span class="fc-err">Required</span></div>
+            <div class="fg" id="ffg-email"><label>Email Address <span class="req">*</span></label><input class="fc" id="ff-email" type="email" placeholder="your@email.com"><span class="fc-err">Enter valid email</span></div>
+          </div>
+          <div class="fg2">
+            <div class="fg" id="ffg-date"><label>Date of Visit <span class="req">*</span></label><input class="fc" id="ff-date" type="date"><span class="fc-err">Required</span></div>
+            <div class="fg" id="ffg-type"><label>Type of Visit <span class="req">*</span></label><select class="fc" id="ff-type"><option value="">Select type</option><option>Family Visit</option><option>School Trip</option><option>Date / Couple</option><option>Solo Visitor</option><option>Corporate Event</option><option>Birthday Party</option></select><span class="fc-err">Required</span></div>
+          </div>
+
+          <div class="fg" style="margin-bottom:1.5rem">
+            <label>Overall Rating <span class="req">*</span></label>
+            <div class="star-row" id="mainStars">
+              <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span><span class="star" data-v="3">★</span><span class="star" data-v="4">★</span><span class="star" data-v="5">★</span>
+            </div>
+            <input type="hidden" id="ff-rating" value="0">
+            <span class="fc-err" id="ratingErr" style="display:none">Please select a rating</span>
+          </div>
+
+          <div class="fg" style="margin-bottom:1.5rem">
+            <label>Rate Individual Aspects</label>
+            <div class="aspect-ratings">
+              <div class="aspect-rate"><label>Animal Variety</label><div class="mini-stars" data-aspect="variety"><span class="mstar">★</span><span class="mstar">★</span><span class="mstar">★</span><span class="mstar">★</span><span class="mstar">★</span></div></div>
+              <div class="aspect-rate"><label>Staff Friendliness</label><div class="mini-stars" data-aspect="staff"><span class="mstar">★</span><span class="mstar">★</span><span class="mstar">★</span><span class="mstar">★</span><span class="mstar">★</span></div></div>
+              <div class="aspect-rate"><label>Cleanliness</label><div class="mini-stars" data-aspect="clean"><span class="mstar">★</span><span class="mstar">★</span><span class="mstar">★</span><span class="mstar">★</span><span class="mstar">★</span></div></div>
+              <div class="aspect-rate"><label>Value for Money</label><div class="mini-stars" data-aspect="value"><span class="mstar">★</span><span class="mstar">★</span><span class="mstar">★</span><span class="mstar">★</span><span class="mstar">★</span></div></div>
+            </div>
+          </div>
+
+          <div class="fg" id="ffg-highlight"><label>Highlight of Your Visit <span class="req">*</span></label><select class="fc" id="ff-highlight"><option value="">What was the best part?</option><option>Shark Tank Exhibit</option><option>Dolphin Show</option><option>Jellyfish Forest</option><option>Coral Reef Experience</option><option>Night Dive Event</option><option>Children's Activities</option><option>Behind-the-Scenes Tour</option><option>The Deep Blue Café</option><option>Staff Interaction</option></select><span class="fc-err">Required</span></div>
+
+          <div class="fg" id="ffg-comment"><label>Your Comments <span class="req">*</span></label><textarea class="fc" id="ff-comment" rows="5" placeholder="Tell us about your experience — what you loved, what could be improved, and anything else you'd like to share…"></textarea><span class="fc-err">Please write at least 30 characters</span></div>
+
+          <div class="fg" id="ffg-recommend">
+            <label>Would you recommend Nexus Aquarium? <span class="req">*</span></label>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.5rem">
+              <label style="display:flex;align-items:center;gap:0.5rem;color:var(--muted);cursor:pointer;font-size:0.9rem"><input type="radio" name="recommend" value="definitely" style="accent-color:var(--teal)"> Definitely!</label>
+              <label style="display:flex;align-items:center;gap:0.5rem;color:var(--muted);cursor:pointer;font-size:0.9rem"><input type="radio" name="recommend" value="probably" style="accent-color:var(--teal)"> Probably</label>
+              <label style="display:flex;align-items:center;gap:0.5rem;color:var(--muted);cursor:pointer;font-size:0.9rem"><input type="radio" name="recommend" value="unsure" style="accent-color:var(--teal)"> Not Sure</label>
+              <label style="display:flex;align-items:center;gap:0.5rem;color:var(--muted);cursor:pointer;font-size:0.9rem"><input type="radio" name="recommend" value="no" style="accent-color:var(--teal)"> Unlikely</label>
+            </div>
+            <span class="fc-err" id="recommendErr" style="display:none">Please select an option</span>
+          </div>
+
+          <div class="fg">
+            <label>Permission to share your review publicly?</label>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap">
+              <label style="display:flex;align-items:center;gap:0.5rem;color:var(--muted);cursor:pointer;font-size:0.9rem"><input type="radio" name="permission" value="yes" checked style="accent-color:var(--teal)"> Yes, you may quote me</label>
+              <label style="display:flex;align-items:center;gap:0.5rem;color:var(--muted);cursor:pointer;font-size:0.9rem"><input type="radio" name="permission" value="anon" style="accent-color:var(--teal)"> Anonymously only</label>
+              <label style="display:flex;align-items:center;gap:0.5rem;color:var(--muted);cursor:pointer;font-size:0.9rem"><input type="radio" name="permission" value="no" style="accent-color:var(--teal)"> Keep private</label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%;padding:16px;font-size:1rem;margin-top:1rem">Submit My Feedback 💌</button>
+        </form>
+      </div>
+
+      <div class="rev right">
+        <div style="margin-bottom:2rem">
+          <h4 style="font-family:var(--ff-display);font-size:1.5rem;color:var(--pearl);margin-bottom:0.5rem">Visitor Ratings</h4>
+          <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1.5rem">Based on 12,847 verified reviews</p>
+          <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:1.5rem">
+            <div style="text-align:center">
+              <div style="font-family:var(--ff-display);font-size:4rem;font-weight:700;color:var(--teal);line-height:1">4.8</div>
+              <div style="color:var(--gold);font-size:1.2rem;letter-spacing:3px">★★★★★</div>
+              <div style="color:var(--muted);font-size:0.78rem;margin-top:4px">12,847 reviews</div>
+            </div>
+          </div>
+          <div class="fb-rating-breakdown">
+            <h4>Rating Breakdown</h4>
+            <div class="rating-bar-row"><span class="stars">★★★★★</span><div class="rating-bar-bg"><div class="rating-bar-fill" style="width:78%"></div></div><span class="pct">78%</span></div>
+            <div class="rating-bar-row"><span class="stars">★★★★☆</span><div class="rating-bar-bg"><div class="rating-bar-fill" style="width:15%"></div></div><span class="pct">15%</span></div>
+            <div class="rating-bar-row"><span class="stars">★★★☆☆</span><div class="rating-bar-bg"><div class="rating-bar-fill" style="width:5%"></div></div><span class="pct">5%</span></div>
+            <div class="rating-bar-row"><span class="stars">★★☆☆☆</span><div class="rating-bar-bg"><div class="rating-bar-fill" style="width:1%"></div></div><span class="pct">1%</span></div>
+            <div class="rating-bar-row"><span class="stars">★☆☆☆☆</span><div class="rating-bar-bg"><div class="rating-bar-fill" style="width:1%"></div></div><span class="pct">1%</span></div>
+          </div>
+        </div>
+        <div class="feedback-stats">
+          <div class="fb-stat"><div class="fs-n">97%</div><div class="fs-l">Would recommend</div></div>
+          <div class="fb-stat"><div class="fs-n">4.9</div><div class="fs-l">Staff rating</div></div>
+          <div class="fb-stat"><div class="fs-n">4.7</div><div class="fs-l">Value for money</div></div>
+          <div class="fb-stat"><div class="fs-n">4.9</div><div class="fs-l">Cleanliness</div></div>
+        </div>
+        <div style="background:linear-gradient(135deg,rgba(0,180,216,0.06),rgba(42,157,143,0.06));border:1px solid var(--glass-border);border-radius:var(--radius);padding:1.5rem;margin-top:1.5rem">
+          <h5 style="color:var(--pearl);font-weight:700;margin-bottom:0.75rem">🏆 Recent Awards</h5>
+          <ul style="display:flex;flex-direction:column;gap:0.6rem">
+            <li style="color:var(--muted);font-size:0.85rem;display:flex;gap:0.5rem;align-items:center">🥇 TripAdvisor Travellers' Choice 2024</li>
+            <li style="color:var(--muted);font-size:0.85rem;display:flex;gap:0.5rem;align-items:center">🌟 Washington Post "Best Family Attraction 2024"</li>
+            <li style="color:var(--muted);font-size:0.85rem;display:flex;gap:0.5rem;align-items:center">🐋 AZA Accredited — Top Conservation Award</li>
+            <li style="color:var(--muted);font-size:0.85rem;display:flex;gap:0.5rem;align-items:center">♿ Gold Standard Accessibility Award 2023</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     FAQ
+     ========================================================================== -->
+<section id="faq" class="pad">
+  <div class="max-w">
+    <div class="section-header center rev">
+      <div class="section-label">Common Questions</div>
+      <h2 class="section-title">Frequently Asked <em>Questions</em></h2>
+    </div>
+    <div class="faq-grid" id="faqGrid"></div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     CONTACT
+     ========================================================================== -->
+<section id="contact" class="pad">
+  <div class="max-w">
+    <div class="contact-layout">
+      <div class="rev left">
+        <div class="section-label">Get In Touch</div>
+        <h2 class="section-title" style="margin-bottom:1rem">We'd Love to <em>Hear</em> From You</h2>
+        <p class="section-desc" style="max-width:100%;margin-bottom:2rem">Whether you have a question about your booking, want to arrange a school visit, are interested in corporate partnerships, or simply want to say hello — our friendly team is here to help.</p>
+        <div class="contact-cards">
+          <div class="cc"><div class="cc-icon">📞</div><div><div class="cc-label">Main Phone</div><div class="cc-value">+1 (202) 555-0175</div><div class="cc-sub">Mon–Fri 9AM–6PM, Sat 9AM–5PM</div></div></div>
+          <div class="cc"><div class="cc-icon">✉️</div><div><div class="cc-label">General Enquiries</div><div class="cc-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c8a0ada4a4a788a6adb0bdbba9b9bda9baa1bda5e6aba7a5">[email&#160;protected]</a></div><div class="cc-sub">We respond within 24 hours</div></div></div>
+          <div class="cc"><div class="cc-icon">🏫</div><div><div class="cc-label">School & Group Bookings</div><div class="cc-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="deb9acb1abaead9eb0bba6abadbfafabbfacb7abb3f0bdb1b3">[email&#160;protected]</a></div><div class="cc-sub">Dedicated team for educational visits</div></div></div>
+          <div class="cc"><div class="cc-icon">💼</div><div><div class="cc-label">Corporate & Partnerships</div><div class="cc-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d1b2bea3a1bea3b0a5b491bfb4a9a4a2b0a0a4b0a3b8a4bcffb2bebc">[email&#160;protected]</a></div><div class="cc-sub">Events, sponsorship, and CSR programs</div></div></div>
+          <div class="cc"><div class="cc-icon">🆘</div><div><div class="cc-label">On-Site Emergency</div><div class="cc-value">+1 (202) 555-0911</div><div class="cc-sub">24/7 security & first aid</div></div></div>
+          <div class="cc"><div class="cc-icon">📍</div><div><div class="cc-label">Address</div><div class="cc-value">1800 Pennsylvania Ave NW</div><div class="cc-sub">Washington, DC 20006, USA</div></div></div>
+        </div>
+        <div class="social-links">
+          <a href="#" class="soc-btn" title="Facebook">f</a>
+          <a href="#" class="soc-btn" title="Instagram">📷</a>
+          <a href="#" class="soc-btn" title="Twitter/X">✕</a>
+          <a href="#" class="soc-btn" title="YouTube">▶</a>
+          <a href="#" class="soc-btn" title="TikTok">♪</a>
+        </div>
+        <div class="map-mini"><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3105.09!2d-77.0377!3d38.8951!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89b7b7bce5f7f7f7%3A0x1!2sWashington%2C+DC+20006!5e0!3m2!1sen!2sus!4v1700000000000" allowfullscreen loading="lazy" title="Map"></iframe></div>
+      </div>
+
+      <div class="contact-form-card rev right">
+        <h3>Send Us a Message</h3>
+        <p class="subtitle">Fill in the form below and we'll get back to you within 24 hours.</p>
+        <form id="contactForm" novalidate>
+          <div class="cf-grid">
+            <div class="fg" id="cfg-fname"><label>First Name <span class="req">*</span></label><input class="fc" id="cf-fname" type="text" placeholder="John"><span class="fc-err">Required</span></div>
+            <div class="fg" id="cfg-lname"><label>Last Name <span class="req">*</span></label><input class="fc" id="cf-lname" type="text" placeholder="Doe"><span class="fc-err">Required</span></div>
+          </div>
+          <div class="fg" id="cfg-email"><label>Email Address <span class="req">*</span></label><input class="fc" id="cf-email" type="email" placeholder="john@example.com"><span class="fc-err">Enter valid email</span></div>
+          <div class="fg"><label>Phone Number</label><input class="fc" id="cf-phone" type="tel" placeholder="+1 (202) 555-0100"></div>
+          <div class="cf-grid">
+            <div class="fg" id="cfg-subject"><label>Subject <span class="req">*</span></label><select class="fc" id="cf-subject"><option value="">Select subject</option><option>General Enquiry</option><option>Booking Assistance</option><option>School / Group Visit</option><option>Corporate / Events</option><option>Lost Property</option><option>Accessibility Request</option><option>Media / Press</option><option>Complaint</option><option>Compliment</option><option>Careers</option></select><span class="fc-err">Required</span></div>
+            <div class="fg"><label>Preferred Contact Method</label><select class="fc"><option>Email</option><option>Phone</option><option>Either</option></select></div>
+          </div>
+          <div class="fg" id="cfg-msg"><label>Message <span class="req">*</span></label><textarea class="fc" id="cf-msg" rows="6" placeholder="How can we help you today?"></textarea><span class="fc-err">Please write at least 10 characters</span></div>
+          <div class="fg"><label style="display:flex;align-items:flex-start;gap:0.75rem;cursor:pointer"><input type="checkbox" id="cf-gdpr" style="accent-color:var(--teal);margin-top:3px"><span style="font-size:0.82rem;color:var(--muted)">I consent to Nexus Aquarium storing my details to respond to this enquiry, in accordance with our <a href="#" style="color:var(--teal)">Privacy Policy</a>.</span></label><span class="fc-err" id="gdpr-err" style="display:none">Please accept to continue</span></div>
+          <button type="submit" class="btn-primary" style="width:100%;padding:15px;font-size:0.95rem">Send Message ✉️</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ injected -->
+<!-- ==========================================================================
+     FOOTER
+     ========================================================================== -->
+<footer>
+  <div class="max-w">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="nav-logo">
+          <div class="logo-mark">🐳</div>
+          <span>Nexus<span class="accent">Aquarium</span></span>
+        </div>
+        <p>Washington DC's premier marine life destination. Inspiring ocean conservation through education, science, and unforgettable experiences since 1998.</p>
+        <div class="footer-award">
+          <span class="a-ic">🏆</span>
+          <div><div class="a-t">TripAdvisor</div><div class="a-n">Travellers' Choice 2024</div></div>
+        </div>
+        <div style="margin-top:1.5rem">
+          <p style="color:var(--muted);font-size:0.8rem;margin-bottom:0.75rem">Subscribe to our newsletter:</p>
+          <div class="newsletter-form">
+            <input class="nl-input" type="email" id="nlEmail" placeholder="your@email.com">
+            <button class="nl-btn" onclick="subscribeNewsletter()">Subscribe</button>
+          </div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Explore</h5>
+        <ul>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#animals">Marine Life</a></li>
+          <li><a href="#species">Species Database</a></li>
+          <li><a href="#gallery">Photo Gallery</a></li>
+          <li><a href="#events">Events & Programs</a></li>
+          <li><a href="#membership">Membership</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Plan Your Visit</h5>
+        <ul>
+          <li><a href="#booking">Book Tickets</a></li>
+          <li><a href="#visit">Opening Hours</a></li>
+          <li><a href="#visit">Getting Here</a></li>
+          <li><a href="#visit">Accessibility</a></li>
+          <li><a href="#visit">Café & Dining</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Learn & Discover</h5>
+        <ul>
+          <li><a href="#">Education Programs</a></li>
+          <li><a href="#">School Visits</a></li>
+          <li><a href="#">Conservation</a></li>
+          <li><a href="#">Research Centre</a></li>
+          <li><a href="#">Volunteer</a></li>
+          <li><a href="#">Donate</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Contact</h5>
+        <ul>
+          <li><a href="#contact">Contact Us</a></li>
+          <li><a href="#">Press & Media</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Corporate Events</a></li>
+          <li><a href="#">Gift Vouchers</a></li>
+          <li><a href="#">Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Nexus Aquarium, Washington DC. All rights reserved.</p>
+      <div class="certifications">
+        <span class="cert">🌊 AZA Accredited</span>
+        <span class="cert">♻️ Carbon Neutral</span>
+        <span class="cert">🔒 SSL Secure</span>
+      </div>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Cookie Policy</a>
+        <a href="#">Accessibility</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ============================================================
+//  DATA
+// ============================================================
+const ANIMALS = [
+  {id:1,name:'Great White Shark',sci:'Carcharodon carcharias',cat:'shark',badge:'Apex Predator',status:'vu',featured:true,
+   img:'https://images.unsplash.com/photo-1560275619-4cc5fa59d3ae?w=700&q=80',
+   desc:'The ocean\'s most iconic predator, capable of detecting a single drop of blood in 25 gallons of water. Our resident pair, Neptune and Athena, arrived in 2019 as juveniles and have become the stars of Tank 12.',
+   facts:{Habitat:'Open ocean & coastal waters',Diet:'Fish, seals, sea lions, dolphins',Lifespan:'Up to 70 years',Length:'15–20 ft avg',Weight:'1,500–2,400 lbs',Depth:'Surface to 3,900 ft'},
+   conservation:'Listed as Vulnerable by IUCN. Threatened by overfishing, bycatch, and finning. Nexus Aquarium participates in the Global Shark Population Tracking Programme.',
+   funFacts:['Can detect one drop of blood in 25 gallons of water','Teeth are replaced every 1–2 weeks throughout their life','Body temperature is slightly warmer than surrounding water','Eyes roll back to protect them during feeding']
+  },
+  {id:2,name:'Bottlenose Dolphin',sci:'Tursiops truncatus',cat:'mammal',badge:'Fan Favourite',status:'lc',featured:true,
+   img:'https://images.unsplash.com/photo-1568430462989-44163eb1752f?w=700&q=80',
+   desc:'Highly intelligent, social creatures known for their playful behaviour, complex communication, and remarkable problem-solving abilities. Our pod of six dolphins performs daily shows and participates in enrichment programmes.',
+   facts:{Habitat:'Warm coastal & offshore waters',Diet:'Fish, squid, shrimp',Lifespan:'40–60 years',Length:'6–12 ft',Weight:'330–1,430 lbs',Depth:'Surface to 1,800 ft'},
+   conservation:'Least Concern globally, but some regional populations are under threat from pollution, habitat loss, and fishery bycatch. Our dolphins support breeding research programmes.',
+   funFacts:['Each dolphin has a unique "signature whistle" like a name','Sleep with one eye open — half the brain stays active','Can swim at speeds up to 20 mph','Communicate via clicks, whistles, and body language']
+  },
+  {id:3,name:'Giant Pacific Octopus',sci:'Enteroctopus dofleini',cat:'invertebrate',badge:'Most Intelligent',status:'lc',featured:false,
+   img:'https://images.unsplash.com/photo-1571752726703-5e7d1f6a986d?w=700&q=80',
+   desc:'The world\'s largest octopus species, with a brain-to-body ratio rivalling many vertebrates. Our resident GPO, Houdini, regularly escapes his enclosure to explore neighbouring tanks — always found back by morning.',
+   facts:{Habitat:'North Pacific — rocky reefs & kelp forests',Diet:'Crabs, clams, lobsters, small fish',Lifespan:'3–5 years','Arm Span':'Up to 16 ft',Weight:'Up to 100 lbs',Eggs:'50,000–100,000 per clutch'},
+   conservation:'Currently Least Concern, but sensitive to ocean acidification and temperature changes. Our conservation team studies GPO intelligence and problem-solving.',
+   funFacts:['Has three hearts and blue blood (copper-based)','Can change colour and texture in milliseconds','Has been observed using tools — including coconut shells as shelter','Each arm has independent neural control — 2/3 of neurons are in the arms']
+  },
+  {id:4,name:'Green Sea Turtle',sci:'Chelonia mydas',cat:'reptile',badge:'Ancient Navigator',status:'en',featured:true,
+   img:'https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?w=700&q=80',
+   desc:'One of Earth\'s oldest living species, essentially unchanged for 100 million years. Our rescue and rehabilitation programme has successfully returned 47 turtles to the wild over the past decade.',
+   facts:{Habitat:'Tropical & subtropical oceans worldwide',Diet:'Seagrasses, algae (herbivore as adult)',Lifespan:'80+ years',Length:'3–4 ft',Weight:'200–500 lbs',Nesting:'Returns to birth beach every 2–5 years'},
+   conservation:'Endangered due to habitat loss, plastic pollution, boat strikes, and egg harvesting. Nexus runs a dedicated Turtle Rescue Centre — our longest resident, Jade, has been with us for 8 years.',
+   funFacts:['Can hold breath for up to 7 hours while resting','Navigate using Earth\'s magnetic field as a compass','Were named "green" for the colour of their fat, not their shell','Females return to the exact beach where they were born to lay eggs']
+  },
+  {id:5,name:'Clownfish',sci:'Amphiprion ocellaris',cat:'fish',badge:'Reef Celebrity',status:'lc',featured:false,
+   img:'https://images.unsplash.com/photo-1583212292454-1fe6229603b7?w=700&q=80',
+   desc:'Made famous by a certain animated film, these vibrant fish live in a remarkable symbiotic relationship with sea anemones — immune to their stinging tentacles through a protective mucus coating.',
+   facts:{Habitat:'Warm tropical coral reefs (Indo-Pacific)',Diet:'Algae, plankton, small invertebrates',Lifespan:'6–10 years',Length:'2–5 inches',Weight:'Under 1 oz',Spawning:'Year-round, every 2 weeks'},
+   conservation:'Least Concern, but heavily impacted by coral reef bleaching and collection for the aquarium trade. Our Coral Reef exhibit uses only sustainably bred specimens.',
+   funFacts:['All clownfish are born male — the dominant one becomes female','The female is always the largest fish in the group','Can change sex if the female dies — the dominant male becomes female','Their protective mucus is 2–3x thicker than other fish']
+  },
+  {id:6,name:'Giant Manta Ray',sci:'Mobula birostris',cat:'ray',badge:'Gentle Giant',status:'vu',featured:true,
+   img:'https://specials-images.forbesimg.com/imageserve/636dca483f597264147fde55/960x0.jpg',
+   desc:'The ocean\'s largest ray, with a wingspan reaching 23 feet. Despite their enormous size, mantas are filter feeders — harmless to humans and known to seek out divers for playful interactions.',
+   facts:{Habitat:'Tropical & subtropical open ocean',Diet:'Plankton, krill, small fish (filter feeder)',Lifespan:'40–50 years',Wingspan:'Up to 23 ft',Weight:'Up to 5,300 lbs',Depth:'Surface to 3,300 ft'},
+   conservation:'Vulnerable and declining due to targeted fishing for gill rakers used in traditional medicine. Protected in international waters. Nexus supports the Manta Trust global tagging programme.',
+   funFacts:['Largest brain of any fish — highly intelligent','Only fish known to recognise itself in a mirror','Leap completely out of the water — possibly to remove parasites','Has no stinging barb — completely harmless to humans']
+  },
+  {id:7,name:'Moon Jellyfish',sci:'Aurelia aurita',cat:'invertebrate',badge:'Bioluminescent',status:'lc',featured:false,
+   img:'https://images.unsplash.com/photo-1550572017-4fcdbb59cc32?w=700&q=80',
+   desc:'Ethereal, translucent drifters that have survived five mass extinctions over 500 million years. Our Jellyfish Forest exhibit displays 14 species under carefully tuned blue light that reveals their magical bioluminescence.',
+   facts:{Habitat:'All temperate & tropical oceans',Diet:'Plankton, small fish, fish eggs',Lifespan:'12–18 months (some species immortal)','Bell Diameter':'Up to 16 inches',Weight:'Less than 1 oz',Body:'95% water'},
+   conservation:'Not assessed for most species. Jellyfish populations are actually booming due to ocean warming and overfishing of their predators — a sign of ecosystem imbalance.',
+   funFacts:['Have no brain, heart, or bones — just a nerve net','Turritopsis dohrnii (immortal jellyfish) can revert to its juvenile form','Some species are bioluminescent — producing their own blue-green light','A group of jellyfish is called a "smack" or "bloom"']
+  },
+  {id:8,name:'Humpback Whale',sci:'Megaptera novaeangliae',cat:'mammal',badge:'Ocean Songster',status:'lc',featured:true,
+   img:'https://images.pexels.com/photos/4666753/pexels-photo-4666753.jpeg',
+   desc:'Famous for their hauntingly complex songs — which can last up to 20 hours — and spectacular breaching displays. Our three resident humpbacks are among the largest animals ever to live in captivity.',
+   facts:{Habitat:'All major ocean basins',Diet:'Krill, small schooling fish (lunge feeder)',Lifespan:'45–100 years',Length:'40–52 ft',Weight:'25–40 metric tons',Migration:'Up to 16,000 miles round-trip'},
+   conservation:'Recovered from near-extinction (once <5,000 individuals), now Least Concern with ~135,000 individuals. Threats include ship strikes, entanglement, and noise pollution.',
+   funFacts:['Songs evolve year to year — all males in a region sing the same song','Pectoral fins are the longest of any animal — up to 16 ft','Can leap completely out of the water despite weighing 40 tons','Bubbles from their blowhole create a "bubble net" to trap fish']
+  },
+  {id:9,name:'Leafy Seadragon',sci:'Phycodurus eques',cat:'fish',badge:'Master of Disguise',status:'lc',featured:false,
+   img:'https://images.unsplash.com/photo-1596436889106-be35e843f974?w=700&q=80',
+   desc:'One of the ocean\'s most spectacular camouflage artists, with leaf-like appendages that make it virtually indistinguishable from floating seaweed. Only found in South Australian waters, they are notoriously difficult to keep in captivity.',
+   facts:{Habitat:'Southern Australian kelp beds & seagrass',Diet:'Mysid shrimp, plankton',Lifespan:'Up to 7 years',Length:'Up to 14 inches',Weight:'Less than 1 oz',Mating:'Males carry eggs on tail'},
+   conservation:'Near Threatened due to habitat destruction, pollution, and collection. Australia\'s floral emblem in South Australia. Nexus is one of only six institutions worldwide successfully breeding them.',
+   funFacts:['Males carry and nurture the eggs — up to 250 at a time','Cannot coil their tail to hold onto plants — unlike seahorses','Move by rippling small transparent fins — almost invisibly','Each individual has unique colouring patterns like fingerprints']
+  },
+  {id:10,name:'Hammerhead Shark',sci:'Sphyrna mokarran',cat:'shark',badge:'Social Shark',status:'cr',featured:false,
+   img:'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=700&q=80',
+   desc:'Unlike most sharks, great hammerheads are social and form schools of up to 100 individuals. Their extraordinary hammer-shaped head (cephalofoil) gives them 360° vision and an unparalleled electroreception system.',
+   facts:{Habitat:'Warm coastal & offshore tropical waters',Diet:'Rays, fish, squid, octopus',Lifespan:'20–30 years',Length:'Up to 20 ft',Weight:'Up to 1,000 lbs',Depth:'Surface to 1,000 ft'},
+   conservation:'Critically Endangered due to shark finning, bycatch, and sport fishing. Population has declined 80% in 25 years. Nexus contributes to the Hammerhead Shark Tagging Programme.',
+   funFacts:['The hammerhead can sense one part per billion of blood in water','Eyes are positioned to give nearly 360° vision','They use Earth\'s magnetic field to navigate','Females can reproduce without males (parthenogenesis)']
+  },
+  {id:11,name:'Orca (Killer Whale)',sci:'Orcinus orca',cat:'mammal',badge:'Apex Mammal',status:'dd',featured:true,
+   img:'https://images.unsplash.com/photo-1568430462989-44163eb1752f?w=700&q=80',
+   desc:'The apex predator of the ocean — no animal hunts the orca. Highly intelligent, deeply social, and culturally complex, different orca populations have their own distinct "dialects" and hunting traditions passed down generations.',
+   facts:{Habitat:'All oceans — from Arctic to Antarctic',Diet:'Fish, seals, dolphins, sharks, whales',Lifespan:'50–80 years (females up to 90)',Length:'20–26 ft',Weight:'6–8 metric tons',Pod:'Matrilineal — led by eldest female'},
+   conservation:'Data Deficient globally, but several subpopulations are Critically Endangered. Threatened by pollution (PCBs), prey depletion, and acoustic disturbance from shipping.',
+   funFacts:['Each pod has a unique dialect — vocalisations passed down generations','Grandmother orcas share knowledge about prey locations with grandchildren','Can learn new hunting techniques by watching other pods','Males rely on their mothers for food well into adulthood']
+  },
+  {id:12,name:'Blue-Ringed Octopus',sci:'Hapalochlaena lunulata',cat:'invertebrate',badge:'Deadliest Beauty',status:'lc',featured:false,
+   img:'https://images.unsplash.com/photo-1571752726703-5e7d1f6a986d?w=700&q=80',
+   desc:'Tiny but extraordinarily dangerous — one blue-ringed octopus carries enough venom to kill 26 adult humans within minutes, with no known antidote. Their iridescent blue rings pulse and glow as a warning when threatened.',
+   facts:{Habitat:'Coral reefs of the Indo-Pacific',Diet:'Small crabs, shrimp, small fish',Lifespan:'1–2 years',Size:'2–8 cm (golf ball)',Venom:'Tetrodotoxin — 1,200x more toxic than cyanide',Rings:'60 rings that pulse when threatened'},
+   conservation:'Least Concern, but their coral reef habitat is threatened by bleaching and ocean acidification.',
+   funFacts:['Venom is produced by symbiotic bacteria, not by the octopus itself','There is no antivenom — treatment is artificial respiration for hours','Their rings can pulse up to 10 times per second as a warning','The venom is produced in their salivary glands and injected through a bite']
+  },
+];
+
+const SPECIES_DATA = [
+  {name:'Great White Shark',sci:'Carcharodon carcharias',cat:'Fish',habitat:'Open Ocean / Coastal',diet:'Carnivore',life:'70+ yrs',size:'Up to 20 ft',tank:'Tank 12 – Shark Alley',status:'vu'},
+  {name:'Bottlenose Dolphin',sci:'Tursiops truncatus',cat:'Mammal',habitat:'Warm Coastal Waters',diet:'Carnivore',life:'40–60 yrs',size:'Up to 12 ft',tank:'Dolphin Bay – L3',status:'lc'},
+  {name:'Giant Pacific Octopus',sci:'Enteroctopus dofleini',cat:'Invertebrate',habitat:'North Pacific Rocky Reefs',diet:'Carnivore',life:'3–5 yrs',size:'16 ft arm span',tank:'Cephalopod Cove',status:'lc'},
+  {name:'Green Sea Turtle',sci:'Chelonia mydas',cat:'Reptile',habitat:'Tropical Oceans',diet:'Herbivore',life:'80+ yrs',size:'Up to 4 ft',tank:'Turtle Sanctuary',status:'en'},
+  {name:'Giant Manta Ray',sci:'Mobula birostris',cat:'Fish',habitat:'Tropical / Open Ocean',diet:'Filter Feeder',life:'40–50 yrs',size:'23 ft wingspan',tank:'Main Tank – L2',status:'vu'},
+  {name:'Humpback Whale',sci:'Megaptera novaeangliae',cat:'Mammal',habitat:'All Major Oceans',diet:'Carnivore',life:'45–100 yrs',size:'Up to 52 ft',tank:'Deep Blue – L1',status:'lc'},
+  {name:'Moon Jellyfish',sci:'Aurelia aurita',cat:'Invertebrate',habitat:'All Temperate Oceans',diet:'Carnivore',life:'12–18 months',size:'Up to 16 in',tank:'Jellyfish Forest',status:'lc'},
+  {name:'Clownfish',sci:'Amphiprion ocellaris',cat:'Fish',habitat:'Tropical Coral Reefs',diet:'Omnivore',life:'6–10 yrs',size:'Up to 5 in',tank:'Coral Kingdom – L2',status:'lc'},
+  {name:'Leafy Seadragon',sci:'Phycodurus eques',cat:'Fish',habitat:'Southern Australian Kelp',diet:'Carnivore',life:'Up to 7 yrs',size:'Up to 14 in',tank:'Seadragon Lagoon',status:'nt'},
+  {name:'Hammerhead Shark',sci:'Sphyrna mokarran',cat:'Fish',habitat:'Warm Coastal Tropical',diet:'Carnivore',life:'20–30 yrs',size:'Up to 20 ft',tank:'Tank 12 – Shark Alley',status:'cr'},
+  {name:'Orca',sci:'Orcinus orca',cat:'Mammal',habitat:'All Oceans',diet:'Carnivore',life:'50–90 yrs',size:'Up to 26 ft',tank:'Main Tank – L1',status:'dd'},
+  {name:'Blue-Ringed Octopus',sci:'Hapalochlaena lunulata',cat:'Invertebrate',habitat:'Indo-Pacific Coral Reefs',diet:'Carnivore',life:'1–2 yrs',size:'2–8 cm',tank:'Danger Zone – L2',status:'lc'},
+  {name:'Hawksbill Sea Turtle',sci:'Eretmochelys imbricata',cat:'Reptile',habitat:'Tropical Coral Reefs',diet:'Carnivore',life:'30–50 yrs',size:'Up to 3 ft',tank:'Turtle Sanctuary',status:'cr'},
+  {name:'Whale Shark',sci:'Rhincodon typus',cat:'Fish',habitat:'Open Tropical Oceans',diet:'Filter Feeder',life:'Up to 150 yrs',size:'Up to 40 ft',tank:'Deep Blue – L1',status:'en'},
+  {name:'Tiger Shark',sci:'Galeocerdo cuvier',cat:'Fish',habitat:'Coastal & Open Tropical',diet:'Carnivore',life:'27–50 yrs',size:'Up to 14 ft',tank:'Tank 12 – Shark Alley',status:'nt'},
+  {name:'Narwhal',sci:'Monodon monoceros',cat:'Mammal',habitat:'Arctic Ocean',diet:'Carnivore',life:'50+ yrs',size:'13–18 ft',tank:'Arctic Zone – L4',status:'lc'},
+  {name:'Manatee',sci:'Trichechus manatus',cat:'Mammal',habitat:'Shallow Coastal Tropical',diet:'Herbivore',life:'40–60 yrs',size:'Up to 13 ft',tank:'Manatee Cove – L2',status:'vu'},
+  {name:'Lionfish',sci:'Pterois volitans',cat:'Fish',habitat:'Indo-Pacific Coral Reefs',diet:'Carnivore',life:'Up to 15 yrs',size:'Up to 15 in',tank:'Coral Kingdom – L2',status:'lc'},
+  {name:'Mantis Shrimp',sci:'Stomatopoda',cat:'Invertebrate',habitat:'Shallow Tropical Marine',diet:'Carnivore',life:'3–6 yrs',size:'Up to 15 in',tank:'Invert Discovery',status:'lc'},
+  {name:'Cuttlefish',sci:'Sepia officinalis',cat:'Invertebrate',habitat:'Shallow Coastal Waters',diet:'Carnivore',life:'1–2 yrs',size:'Up to 20 in',tank:'Cephalopod Cove',status:'lc'},
+  {name:'Beluga Whale',sci:'Delphinapterus leucas',cat:'Mammal',habitat:'Arctic & Sub-Arctic',diet:'Carnivore',life:'35–50 yrs',size:'Up to 18 ft',tank:'Arctic Zone – L4',status:'lc'},
+  {name:'Loggerhead Turtle',sci:'Caretta caretta',cat:'Reptile',habitat:'Subtropical Oceans',diet:'Carnivore',life:'40–67 yrs',size:'Up to 3.5 ft',tank:'Turtle Sanctuary',status:'vu'},
+  {name:'Chambered Nautilus',sci:'Nautilus pompilius',cat:'Invertebrate',habitat:'Tropical Indo-Pacific',diet:'Scavenger',life:'15–20 yrs',size:'Up to 10 in',tank:'Deep Ocean Dive',status:'vu'},
+  {name:'Seahorse (Dwarf)',sci:'Hippocampus zosterae',cat:'Fish',habitat:'Seagrass beds',diet:'Carnivore',life:'1–5 yrs',size:'Up to 1 in',tank:'Seahorse Garden',status:'vu'},
+];
+
+const GALLERY_ITEMS = [
+  {src:'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=600&q=80',label:'Coral Kingdom Exhibit',type:'exhibits'},
+  {src:'https://as1.ftcdn.net/v2/jpg/00/97/40/10/1000_F_97401055_7ndO6aVOXYvQmRjkdFGGnKekHROKij7f.jpg',label:'Manta Ray Flyover',type:'animals'},
+  {src:'https://images.unsplash.com/photo-1560275619-4cc5fa59d3ae?w=600&q=80',label:'Shark Alley — Tank 12',type:'exhibits'},
+  {src:'https://images.unsplash.com/photo-1583212292454-1fe6229603b7?w=600&q=80',label:'Clownfish & Anemone',type:'animals'},
+  {src:'https://static.vecteezy.com/system/resources/thumbnails/056/952/935/small/diver-exploring-deep-sea-surrounded-by-plastic-debris-and-fish-photo.jpeg',label:'Deep Ocean Dive Experience',type:'underwater'},
+  {src:'https://images.unsplash.com/photo-1571752726703-5e7d1f6a986d?w=600&q=80',label:'Giant Pacific Octopus',type:'animals'},
+  {src:'https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?w=600&q=80',label:'Sea Turtle Sanctuary',type:'exhibits'},
+  {src:'https://images.unsplash.com/photo-1568430462989-44163eb1752f?w=600&q=80',label:'Dolphin Bay — Daily Show',type:'events'},
+  {src:'https://images.unsplash.com/photo-1550572017-4fcdbb59cc32?w=600&q=80',label:'Jellyfish Forest',type:'exhibits'},
+  {src:'https://www.waikikiaquarium.org/wp-content/uploads/2016/11/whale-header.jpg',label:'Humpback Whale — Main Tank',type:'animals'},
+  {src:'https://images.unsplash.com/photo-1596436889106-be35e843f974?w=600&q=80',label:'Seahorse Garden',type:'animals'},
+  {src:'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&q=80',label:'Night Dive Event',type:'events'},
+  {src:'https://images.unsplash.com/photo-1526481280693-3bfa7568e0f3?w=600&q=80',label:'Under the Glass Tunnel',type:'underwater'},
+  {src:'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=600&q=80',label:'Kids Ocean Lab Workshop',type:'events'},
+  {src:'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=600&q=80',label:'Aquarium Main Atrium',type:'facility'},
+  {src:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=600&q=80',label:'Outdoor Terraces',type:'facility'},
+];
+
+const EVENTS_DATA = [
+  {type:'children',day:'15',mon:'Mar',title:'Kids Ocean Lab',tags:['kids','free'],
+   img:'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=500&q=80',
+   desc:'Hands-on science experiments where little explorers discover the secrets of ocean life — from dissecting a (model) shark to building their own coral reef. Ages 4–12.',
+   details:['Daily: 10:00 AM & 1:00 PM','Duration: 90 minutes','Discovery Zone – Level 1','$8 per child (booking required)','Max 20 children per session'],
+   btn1:'Book Now',btn2:'Learn More'},
+  {type:'children',day:'22',mon:'Mar',title:'Dolphin Discovery Program',tags:['kids'],
+   img:'https://images.unsplash.com/photo-1568430462989-44163eb1752f?w=500&q=80',
+   desc:'Children get up-close with our bottlenose dolphins, learning about communication, training techniques, and why these incredible animals need our protection.',
+   details:['Sat & Sun: 11:00 AM – 12:30 PM','Duration: 90 minutes','Dolphin Bay – Level 3','$35 per child (adult free)','Ages 5–14 only'],
+   btn1:'Book Now',btn2:'Learn More'},
+  {type:'children',day:'29',mon:'Mar',title:'Junior Marine Biologist Camp',tags:['kids'],
+   img:'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=500&q=80',
+   desc:'A 3-day immersive camp for young ocean enthusiasts (ages 8–16) covering animal feeding, water quality testing, species identification, and real research projects. Graduates receive a certificate.',
+   details:['School Holidays Only','Duration: 3 days, 9AM–4PM','Full Aquarium Access','$120 per child (all included)','Ages 8–16 | Max 15 participants'],
+   btn1:'Book Camp',btn2:'Learn More'},
+  {type:'general',day:'18',mon:'Mar',title:'Shark Feeding Spectacular',tags:['general'],
+   img:'https://images.unsplash.com/photo-1560275619-4cc5fa59d3ae?w=500&q=80',
+   desc:'Watch our experienced marine biologists hand-feed the residents of Shark Alley, including our great whites Neptune and Athena. Includes a Q&A session afterward.',
+   details:['Sat & Sun: 2:00 PM – 3:00 PM','Duration: 60 minutes','Tank 12 – Shark Alley, L2','Included with general admission','All ages welcome'],
+   btn1:'Book Entry',btn2:'Learn More'},
+  {type:'tour',day:'21',mon:'Mar',title:'Night Dive Experience',tags:['general','tour'],
+   img:'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=500&q=80',
+   desc:'An exclusive after-hours journey through our illuminated exhibits with a marine biologist guide. Witness nocturnal behaviours, bioluminescence, and the magical transformation of the aquarium after dark.',
+   details:['Every Friday: 7:00 PM – 9:30 PM','Duration: 2.5 hours','Full Aquarium Access','$55 per person (incl. drinks)','Ages 16+ only | Max 30 guests'],
+   btn1:'Book Night Dive',btn2:'Learn More'},
+  {type:'tour',day:'25',mon:'Mar',title:'Behind the Scenes Tour',tags:['tour','free'],
+   img:'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=500&q=80',
+   desc:'Venture beyond the public exhibits into our animal care areas, medical facilities, and research laboratories. Meet the team who look after our animals and see life support systems that recreate the deep ocean.',
+   details:['Wed & Sat: 9:30 AM – 11:00 AM','Duration: 90 minutes','Restricted Access Areas','$38 per person (over general admission)','Ages 12+ | Max 12 guests'],
+   btn1:'Book Tour',btn2:'Learn More'},
+  {type:'general',day:'1',mon:'Apr',title:'Conservation Lecture Series',tags:['general','free'],
+   img:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=500&q=80',
+   desc:'World-leading marine scientists present the latest research on ocean conservation — from deep-sea mining impacts to plastic microbiome research and climate migration of tropical species.',
+   details:['First Sunday of every month','3:00 PM – 4:30 PM','Education Theatre – L4','Free with general admission','All ages welcome'],
+   btn1:'Register Interest',btn2:'See Schedule'},
+  {type:'children',day:'5',mon:'Apr',title:'Underwater Photography Workshop',tags:['kids','tour'],
+   img:'https://images.unsplash.com/photo-1526481280693-3bfa7568e0f3?w=500&q=80',
+   desc:'Young photographers (ages 10–17) learn the art of underwater photography using waterproof cameras in our touch pools and snorkel tanks. Guided by a professional wildlife photographer.',
+   details:['Selected Saturdays: 10AM – 1PM','Duration: 3 hours','Touch Pool Zone & Coral Reef','$45 per participant','Ages 10–17 | Max 10 participants'],
+   btn1:'Book Workshop',btn2:'Learn More'},
+];
+
+const SCHED_DATA = [
+  {show:'Shark Feeding Spectacular',days:'Sat & Sun',time:'2:00 PM',location:'Tank 12 – Shark Alley',duration:'60 min',age:'All ages',status:'open'},
+  {show:'Dolphin Discovery Show',days:'Daily',time:'12:00 PM & 3:00 PM',location:'Dolphin Bay – L3',duration:'45 min',age:'All ages',status:'open'},
+  {show:'Kids Ocean Lab',days:'Daily (term time)',time:'10:00 AM & 1:00 PM',location:'Discovery Zone – L1',duration:'90 min',age:'4–12',status:'limited'},
+  {show:'Night Dive Experience',days:'Fridays only',time:'7:00 PM',location:'Full Aquarium',duration:'2.5 hrs',age:'16+',status:'limited'},
+  {show:'Behind the Scenes Tour',days:'Wed & Sat',time:'9:30 AM',location:'Restricted areas',duration:'90 min',age:'12+',status:'open'},
+  {show:'Penguin Feeding (Arctic Zone)',days:'Daily',time:'11:00 AM',location:'Arctic Zone – L4',duration:'30 min',age:'All ages',status:'open'},
+  {show:'Sea Turtle Talk',days:'Daily',time:'2:00 PM (excl. Fri)',location:'Turtle Sanctuary',duration:'20 min',age:'All ages',status:'open'},
+  {show:'Jellyfish Meditation Hour',days:'Tue & Thu',time:'8:00 PM',location:'Jellyfish Forest',duration:'60 min',age:'18+',status:'limited'},
+  {show:'Conservation Lecture',days:'1st Sunday/month',time:'3:00 PM',location:'Education Theatre',duration:'90 min',age:'All ages',status:'open'},
+  {show:'Junior Marine Biologist Camp',days:'School Holidays',time:'9:00 AM',location:'Full Aquarium',duration:'Full day',age:'8–16',status:'full'},
+];
+
+const MEMBERSHIPS = [
+  {name:'Explorer',icon:'🔍',price:'$49',period:'/year',desc:'Perfect for occasional visitors',
+   feats:['Unlimited general admission','10% café discount','Monthly newsletter','Members-only early access'],
+   crossed:['Free guest passes','Event discounts','Behind-the-scenes access'],popular:false},
+  {name:'Reef Keeper',icon:'🪸',price:'$89',period:'/year',desc:'Most popular family membership',
+   feats:['Unlimited admission for 2 adults','Free admission for up to 3 children','15% café & shop discount','2 free guest passes','Event priority booking','Members-only events (x4)'],
+   crossed:['Behind-the-scenes access'],popular:true},
+  {name:'Ocean Guardian',icon:'🌊',price:'$149',period:'/year',desc:'Ultimate experience for ocean lovers',
+   feats:['Unlimited admission for whole family','20% café & shop discount','4 free guest passes','Priority event booking','Members-only events (x12)','1 Behind-the-Scenes tour/year','Research Lab visit'],
+   crossed:[],popular:false},
+  {name:'Conservation Champion',icon:'🏆',price:'$299',period:'/year',desc:'For those who want to give back',
+   feats:['All Ocean Guardian benefits','Named donor recognition','Annual Gala dinner invitation','Private researcher Q&A','Animal naming rights (1 animal)','Quarterly conservation updates','Tax-deductible donation component'],
+   crossed:[],popular:false},
+];
+
+const TESTIMONIALS = [
+  {text:'Absolutely breathtaking. The jellyfish forest alone was worth the trip from New York. My children couldn\'t stop talking about it for weeks.',stars:5,name:'Sarah M.',role:'Parent, New York',av:'S'},
+  {text:'As a marine biologist myself, I was genuinely impressed by the quality of the exhibits and the depth of knowledge shown by the staff.',stars:5,name:'Dr. Priya C.',role:'Marine Biologist, MIT',av:'P'},
+  {text:'The Night Dive Experience was unlike anything I\'ve ever done. Seeing the sharks swim above you in the dark — pure magic.',stars:5,name:'James T.',role:'Washington DC Resident',av:'J'},
+  {text:'Our school group of 45 students had an incredible educational experience. The staff were patient, knowledgeable, and engaging.',stars:5,name:'Ms. Rodriguez',role:'5th Grade Teacher, Virginia',av:'R'},
+  {text:'The Kids Ocean Lab made my 7-year-old decide she wants to be a marine biologist. Worth every penny and more.',stars:5,name:'David & Linda K.',role:'Parents',av:'D'},
+  {text:'World-class facility with genuinely caring staff. The conservation work they do is inspiring. We became members on the spot.',stars:5,name:'Prof. Wei Zhang',role:'Oceanographer, Georgetown',av:'W'},
+  {text:'Came here for a team-building event and left absolutely inspired. The behind-the-scenes tour was extraordinary.',stars:5,name:'Alex B.',role:'Tech Company CEO',av:'A'},
+  {text:'My daughter has a disability and the accessibility here was second to none. The staff went above and beyond.',stars:5,name:'Marcus T.',role:'Parent, Maryland',av:'M'},
+];
+
+const FAQS = [
+  {q:'Can I buy tickets at the door?',a:'Yes, tickets are available at the door subject to availability. However, we strongly recommend booking online in advance, especially for weekends, school holidays, and special events. Online bookings also receive a 5% discount and skip the queue.'},
+  {q:'Is the aquarium suitable for very young children?',a:'Absolutely! Children under 3 enter free. We have dedicated baby-changing facilities on every level, pushchair-friendly paths throughout, and many exhibits designed specifically for young children including interactive touch pools at child height.'},
+  {q:'What\'s the best time to visit to avoid crowds?',a:'Weekday mornings between 10AM–12PM are typically quietest. Weekends and school holidays are busiest. We offer "quiet hours" every Wednesday 9–11AM for visitors who prefer a calmer environment.'},
+  {q:'Are there group booking discounts?',a:'Yes! School groups of 15+ receive tickets at $12/student. Corporate and adult groups of 20+ receive 20% off. Birthday party packages are also available with dedicated event coordinators.'},
+  {q:'Can I bring my own food and drink?',a:'Outside food is permitted in our outdoor terraces and designated picnic areas. The main exhibits are food-free zones to protect animal welfare. Our Deep Blue Café offers a full menu including children\'s meals, vegetarian, vegan, and allergen-free options.'},
+  {q:'Is there parking at the aquarium?',a:'Yes, we have a multi-storey car park with 500 spaces. Standard rate is $15/day, or $8 for after 3PM. Electric vehicle charging points are available (Level 2, 20 spaces). We\'re also accessible by Metro (Farragut West, 3-min walk).'},
+  {q:'Can I return the same day if I need to leave?',a:'Yes — as long as you get a return stamp from the front desk before leaving, you can re-enter the same day at no extra charge. This is valid for up to 4 hours.'},
+  {q:'Do you offer audio guides or tours in different languages?',a:'We offer audio guides in English, Spanish, French, German, Mandarin, Japanese, Arabic, and Portuguese. Guided tours in English are available daily at 11AM and 2PM. BSL/ASL interpreted shows take place every Saturday at 2PM.'},
+  {q:'What is your cancellation and refund policy?',a:'Online tickets can be changed to a different date free of charge up to 48 hours before the visit. Cancellations made more than 7 days before the visit receive a full refund. Within 7 days — credit voucher only. Within 48 hours — no refund.'},
+  {q:'How does the aquarium contribute to marine conservation?',a:'We actively fund and participate in 14 international conservation programmes, including shark tagging, sea turtle rehabilitation (47 turtles returned to the wild), coral restoration, and the Pacific Octopus Intelligence Study. 5% of all ticket revenue goes directly to ocean conservation.'},
+];
+
+const ADDONS = [
+  {id:'photo',icon:'📸',name:'Professional Photo Package',desc:'12 digital photos + 2 printed 8x10s from our photographers',price:32,priceLabel:'$32'},
+  {id:'cafe',icon:'🍽️',name:'Café Meal Voucher',desc:'$20 credit at The Deep Blue Café — valid all day',price:18,priceLabel:'$18'},
+  {id:'guide',icon:'📖',name:'Illustrated Species Guidebook',desc:'Full-colour 200-page guide to all our species',price:22,priceLabel:'$22'},
+  {id:'audio',icon:'🎧',name:'Premium Audio Guide',desc:'In-depth narration for all 40 exhibits — self-paced',price:8,priceLabel:'$8'},
+  {id:'insurance',icon:'🛡️',name:'Visit Insurance',desc:'Full refund if you can\'t make it — any reason',price:5,priceLabel:'$5'},
+];
+
+const TICKET_TYPES = [
+  {id:'standard',name:'Standard',price:28,desc:'Full day access to all 40 exhibits'},
+  {id:'premium',name:'Premium',price:48,desc:'Incl. audio guide, priority entry, 1 show'},
+  {id:'family',name:'Family Pack',price:72,desc:'2 adults + up to 3 children'},
+  {id:'school',name:'School Group',price:12,desc:'Per student, min 15 students'},
+];
+
+// ============================================================
+//  STATE
+// ============================================================
+let currentStep = 1;
+let selectedTicketType = 'standard';
+let selectedAddOns = {};
+let mainRating = 0;
+let speciesFilter = 'all';
+let speciesSortCol = -1;
+let speciesSortDir = 1;
+
+// ============================================================
+//  INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  renderTicker();
+  renderAnimals('all');
+  renderSpeciesTable();
+  renderGallery('all');
+  renderEvents('all');
+  renderSchedule();
+  renderMemberships();
+  renderTestimonials();
+  renderFAQ();
+  renderTicketTypes();
+  renderAddOns();
+  initCursor();
+  initScrollBehaviours();
+  initReveal();
+  initCounters();
+  initStars();
+  initMiniStars();
+  initFAQ();
+  initGalleryTabs();
+  initFilterTabs();
+  initFormValidation();
+  updateSummary();
+  setTimeout(()=>toast('ok','🌊 Welcome to Nexus Aquarium!','Washington DC\'s premier ocean destination'),1200);
+});
+
+// ============================================================
+//  TICKER
+// ============================================================
+function renderTicker() {
+  const items = ['🦈 Shark Feeding Show – Sat & Sun 2PM','🐬 Dolphin Discovery – Daily 12PM & 3PM','🌙 Night Dive Experience – Every Friday 7PM','👦 Kids Ocean Lab – Daily 10AM & 1PM','🎓 Junior Marine Biologist Camp – Book Now','🏖️ New Exhibit Opening: Arctic Tundra Zone','📅 Conservation Lecture Series – First Sunday Monthly'];
+  const html = items.map(i=>`<span class="ticker-item">${i}</span><span class="ticker-sep">◆</span>`).join('');
+  const t=document.getElementById('ticker');
+  t.innerHTML=html+html;
+}
+
+// ============================================================
+//  ANIMALS
+// ============================================================
+function renderAnimals(filter) {
+  const grid = document.getElementById('animalsGrid');
+  const list = filter==='all' ? ANIMALS
+    : filter==='endangered' ? ANIMALS.filter(a=>['en','cr'].includes(a.status))
+    : ANIMALS.filter(a=>a.cat===filter);
+  grid.innerHTML = list.map(a=>`
+    <div class="a-card rev" onclick="openModal(${a.id})">
+      <div class="a-card-thumb">
+        <img src="${a.img}" alt="${a.name}" loading="lazy">
+        <div class="a-card-thumb-overlay"></div>
+        <div class="a-card-badges">
+          <span class="badge badge-cat">${a.cat}</span>
+          <span class="badge badge-status-${a.status}">${statusLabel(a.status)}</span>
+          ${a.featured?'<span class="badge badge-featured">⭐ Featured</span>':''}
+        </div>
+      </div>
+      <div class="a-card-body">
+        <h3>${a.name}</h3>
+        <p class="sci">${a.sci}</p>
+        <p class="desc">${a.desc}</p>
+        <div class="a-card-footer">
+          <div class="a-card-meta">
+            <span>🌊 ${a.facts.Habitat.split(' ')[0]}</span>
+            <span>📏 ${a.facts.Length||a.facts['Wingspan']||a.facts['Arm Span']||a.facts.Size||'Varies'}</span>
+          </div>
+          <span class="btn-learn">Learn More →</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  observeReveal();
+}
+
+function statusLabel(s){return{en:'Endangered',vu:'Vulnerable',lc:'Least Concern',cr:'Critically Endangered',dd:'Data Deficient',nt:'Near Threatened'}[s]||s.toUpperCase();}
+
+function initFilterTabs() {
+  document.querySelectorAll('.ftag[data-f]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('.ftag[data-f]').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      renderAnimals(b.dataset.f);
+    });
+  });
+  document.querySelectorAll('.gtab[data-gt]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('.gtab[data-gt]').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      renderGallery(b.dataset.gt);
+    });
+  });
+}
+
+// ============================================================
+//  MODAL
+// ============================================================
+function openModal(id) {
+  const a = ANIMALS.find(x=>x.id===id);
+  document.getElementById('m-img').src = a.img;
+  document.getElementById('m-name').textContent = a.name;
+  document.getElementById('m-sci').textContent = a.sci;
+  document.getElementById('m-desc').textContent = a.desc;
+  document.getElementById('m-badges').innerHTML = `<span class="badge badge-cat">${a.cat}</span><span class="badge badge-status-${a.status}">${statusLabel(a.status)}</span>`;
+  document.getElementById('m-facts').innerHTML = Object.entries(a.facts).map(([k,v])=>`<div class="mf"><div class="mf-key">${k}</div><div class="mf-val">${v}</div></div>`).join('');
+  document.getElementById('m-conserve').innerHTML = `<p><strong>Conservation Status:</strong> ${a.conservation}</p>`;
+  document.getElementById('m-fun').innerHTML = `<h4>🐾 Fun Facts</h4><ul>${a.funFacts.map(f=>`<li>${f}</li>`).join('')}</ul>`;
+  document.getElementById('animalModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('animalModal').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('animalModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+
+// ============================================================
+//  SPECIES TABLE
+// ============================================================
+function renderSpeciesTable() {
+  const search = (document.getElementById('speciesSearch')?.value||'').toLowerCase();
+  let data = SPECIES_DATA.filter(s=>{
+    const matchSearch = !search || [s.name,s.sci,s.habitat,s.diet,s.tank].some(v=>v.toLowerCase().includes(search));
+    let matchFilter = true;
+    if(speciesFilter==='Endangered') matchFilter=['en','cr'].includes(s.status);
+    else if(speciesFilter!=='all') matchFilter=s.cat===speciesFilter;
+    return matchSearch && matchFilter;
+  });
+  if(speciesSortCol>=0) {
+    const keys=['name','sci','cat','habitat','diet','life','size','tank','status'];
+    data.sort((a,b)=>{
+      const va=(Object.values(a)[speciesSortCol]||'').toString().toLowerCase();
+      const vb=(Object.values(b)[speciesSortCol]||'').toString().toLowerCase();
+      return va<vb?-speciesSortDir:va>vb?speciesSortDir:0;
+    });
+  }
+  const tbody = document.getElementById('speciesTbody');
+  if(!tbody) return;
+  tbody.innerHTML = data.map(s=>`
+    <tr>
+      <td>${s.name}</td>
+      <td class="sci-cell">${s.sci}</td>
+      <td>${s.cat}</td>
+      <td>${s.habitat}</td>
+      <td>${s.diet}</td>
+      <td>${s.life}</td>
+      <td>${s.size}</td>
+      <td class="tank-cell">${s.tank}</td>
+      <td><span class="tag-pill tag-${s.status}">${statusLabel(s.status)}</span></td>
+    </tr>
+  `).join('');
+  const cnt = document.getElementById('speciesCount');
+  if(cnt) cnt.textContent=`Showing ${data.length} of ${SPECIES_DATA.length} species`;
+}
+
+function filterSpecies(){renderSpeciesTable();}
+function setSpeciesFilter(btn,f){
+  document.querySelectorAll('.ftag[data-sf]').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  speciesFilter=f;
+  renderSpeciesTable();
+}
+function sortTable(col){
+  if(speciesSortCol===col) speciesSortDir*=-1;
+  else{speciesSortCol=col;speciesSortDir=1;}
+  renderSpeciesTable();
+}
+
+// ============================================================
+//  GALLERY
+// ============================================================
+function renderGallery(filter) {
+  const items = filter==='all'?GALLERY_ITEMS:GALLERY_ITEMS.filter(g=>g.type===filter);
+  document.getElementById('galleryMasonry').innerHTML = items.map(g=>`
+    <div class="g-item rev" onclick="openLb('${g.src}','${g.label}')">
+      <img src="${g.src}" alt="${g.label}" loading="lazy">
+      <div class="g-overlay">
+        <div><span class="g-type">${g.type}</span><span>${g.label}</span></div>
+      </div>
+    </div>
+  `).join('');
+  observeReveal();
+}
+function initGalleryTabs(){}
+
+function openLb(src,cap){
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-cap').textContent=cap;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeLb(){
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('lightbox').addEventListener('click',e=>{if(e.target===e.currentTarget)closeLb();});
+
+// ============================================================
+//  EVENTS
+// ============================================================
+function renderEvents(filter){
+  const list=filter==='all'?EVENTS_DATA:EVENTS_DATA.filter(e=>e.type===filter);
+  document.getElementById('eventsGrid').innerHTML=list.map(e=>`
+    <div class="ev-card rev">
+      <div class="ev-card-img">
+        <img src="${e.img}" alt="${e.title}" loading="lazy">
+        <div class="ev-card-img-overlay"></div>
+        <div class="ev-date-badge"><div class="ed-day">${e.day}</div><div class="ed-mon">${e.mon}</div></div>
+      </div>
+      <div class="ev-card-body">
+        <div class="ev-tags">
+          ${e.tags.map(t=>`<span class="ev-tag ev-tag-${t}">${t==='kids'?'👦 Children':t==='free'?'✅ Free w/ Admission':t==='tour'?'🔭 Tour':'🎭 General'}</span>`).join('')}
+        </div>
+        <h3>${e.title}</h3>
+        <p>${e.desc}</p>
+        <div class="ev-details">${e.details.map(d=>`<div class="ev-detail"><span class="ic">📌</span><span>${d}</span></div>`).join('')}</div>
+        <div class="ev-actions">
+          <button class="btn-ev btn-ev-primary" onclick="scrollTo('booking');toast('ok','Event Selected','Complete the booking form to reserve your spot! 🎟️')">${e.btn1}</button>
+          <button class="btn-ev btn-ev-outline">${e.btn2}</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  observeReveal();
+}
+
+function toggleEvents(btn,filter){
+  document.querySelectorAll('.e-toggle').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderEvents(filter);
+}
+
+function renderSchedule(){
+  const thead=`<thead><tr><th>Show / Activity</th><th>Days</th><th>Time</th><th>Location</th><th>Duration</th><th>Age</th><th>Availability</th></tr></thead>`;
+  const tbody=SCHED_DATA.map(r=>{
+    const cls={open:'dot-open',limited:'dot-limited',full:'dot-full'}[r.status];
+    const lbl={open:'Available',limited:'Limited Spaces',full:'Fully Booked'}[r.status];
+    return`<tr><td>${r.show}</td><td>${r.days}</td><td>${r.time}</td><td>${r.location}</td><td>${r.duration}</td><td>${r.age}</td><td><span class="status-dot ${cls}"></span>${lbl}</td></tr>`;
+  }).join('');
+  document.getElementById('schedTable').innerHTML=thead+`<tbody>${tbody}</tbody>`;
+}
+
+// ============================================================
+//  MEMBERSHIP
+// ============================================================
+function renderMemberships(){
+  document.getElementById('membershipGrid').innerHTML=MEMBERSHIPS.map(m=>`
+    <div class="mem-card ${m.popular?'popular':''} rev">
+      ${m.popular?'<div class="popular-badge">Most Popular</div>':''}
+      <div class="mem-icon">${m.icon}</div>
+      <div class="mem-name">${m.name}</div>
+      <p style="color:var(--muted);font-size:0.82rem;margin-bottom:0.5rem">${m.desc}</p>
+      <div class="mem-price">${m.price}</div>
+      <div class="mem-period">${m.period} per household</div>
+      <div class="mem-feats">
+        ${m.feats.map(f=>`<div class="mem-feat"><span class="chk">✓</span>${f}</div>`).join('')}
+        ${m.crossed.map(f=>`<div class="mem-feat" style="opacity:0.4;text-decoration:line-through"><span class="cross">✗</span>${f}</div>`).join('')}
+      </div>
+      <button class="btn-primary" style="width:100%" onclick="toast('ok','Membership Enquiry','Redirecting to membership sign-up! 🌊')">Choose ${m.name}</button>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+//  TESTIMONIALS
+// ============================================================
+function renderTestimonials(){
+  const html=TESTIMONIALS.map(t=>`
+    <div class="testi-card">
+      <div class="testi-stars">${'★'.repeat(t.stars)}</div>
+      <p class="testi-text">${t.text}</p>
+      <div class="testi-author">
+        <div class="testi-av">${t.av}</div>
+        <div><div class="testi-name">${t.name}</div><div class="testi-role">${t.role}</div></div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('marqueeRow').innerHTML=html+html;
+}
+
+// ============================================================
+//  FAQ
+// ============================================================
+function renderFAQ(){
+  document.getElementById('faqGrid').innerHTML=FAQS.map((f,i)=>`
+    <div class="faq-item rev" onclick="toggleFaq(this)">
+      <div class="faq-q"><h4>${f.q}</h4><span class="faq-icon">+</span></div>
+      <div class="faq-a">${f.a}</div>
+    </div>
+  `).join('');
+}
+function initFAQ(){}
+function toggleFaq(el){el.classList.toggle('open');}
+
+// ============================================================
+//  BOOKING FORM
+// ============================================================
+function renderTicketTypes(){
+  document.getElementById('ticketTypes').innerHTML=TICKET_TYPES.map(t=>`
+    <label class="ticket-opt ${t.id===selectedTicketType?'selected':''}" onclick="selectTicket('${t.id}')">
+      <input type="radio" name="ticket" value="${t.id}" ${t.id===selectedTicketType?'checked':''}>
+      <div class="t-name">${t.name}</div>
+      <div class="t-price">$${t.price}</div>
+      <div class="t-desc">${t.desc}</div>
+    </label>
+  `).join('');
+}
+function selectTicket(id){
+  selectedTicketType=id;
+  renderTicketTypes();
+  updateSummary();
+}
+
+function renderAddOns(){
+  document.getElementById('addOnsList').innerHTML=ADDONS.map(a=>`
+    <label class="addon-opt ${selectedAddOns[a.id]?'checked':''}" onclick="toggleAddOn('${a.id}',this)">
+      <input type="checkbox" ${selectedAddOns[a.id]?'checked':''} id="ao-${a.id}">
+      <span class="addon-icon">${a.icon}</span>
+      <div class="addon-info"><div class="ao-name">${a.name}</div><div class="ao-desc">${a.desc}</div></div>
+      <span class="addon-price">${a.priceLabel}</span>
+    </label>
+  `).join('');
+}
+function toggleAddOn(id,el){
+  selectedAddOns[id]=!selectedAddOns[id];
+  el.classList.toggle('checked',selectedAddOns[id]);
+  const cb=el.querySelector('input');
+  if(cb) cb.checked=selectedAddOns[id];
+  updateSummary();
+}
+
+function updateSummary(){
+  const tt=TICKET_TYPES.find(t=>t.id===selectedTicketType)||TICKET_TYPES[0];
+  const adults=+document.getElementById('badults')?.value||1;
+  const children=+document.getElementById('bchildren')?.value||0;
+  const seniors=+document.getElementById('bseniors')?.value||0;
+  const eventEl=document.getElementById('bevent');
+  const eventPrice=eventEl?+([...eventEl.options].find(o=>o.selected)?.dataset?.price||0):0;
+  const addonTotal=ADDONS.filter(a=>selectedAddOns[a.id]).reduce((s,a)=>s+a.price,0);
+
+  let base=0;
+  if(tt.id==='standard'){base=adults*28+children*18+seniors*22;}
+  else if(tt.id==='premium'){base=adults*48+children*28+seniors*38;}
+  else if(tt.id==='family'){base=72;}
+  else if(tt.id==='school'){base=(adults+children+seniors)*12;}
+
+  const total=base+eventPrice+addonTotal;
+  const lines=[
+    ['Base Tickets',`$${base.toFixed(2)}`],
+    ...(eventPrice?[['Event / Experience',`$${eventPrice.toFixed(2)}`]]:[]),
+    ...ADDONS.filter(a=>selectedAddOns[a.id]).map(a=>[a.name,`$${a.price.toFixed(2)}`]),
+    ['TOTAL',`$${total.toFixed(2)}`],
+  ];
+
+  ['os-lines','os-lines3'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML=lines.map(([k,v])=>`<div class="os-line"><span>${k}</span><span>${v}</span></div>`).join('');
+  });
+
+  const rev=document.getElementById('reviewSummary');
+  if(rev){
+    const fname=document.getElementById('fname')?.value||'—';
+    const lname=document.getElementById('lname')?.value||'—';
+    const email=document.getElementById('bemail')?.value||'—';
+    const date=document.getElementById('bdate')?.value||'—';
+    const time=document.getElementById('btime')?.value||'—';
+    rev.innerHTML=`
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;">Booking Summary</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem 1.5rem;margin-bottom:1.5rem">
+        ${[['Name',`${fname} ${lname}`],['Email',email],['Visit Date',date],['Entry Time',time],['Tickets',`${tt.name} × ${adults+children+seniors}`],['Total','$'+total.toFixed(2)]].map(([k,v])=>`<div><div style="color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em">${k}</div><div style="color:var(--pearl);font-size:0.9rem;font-weight:600">${v}</div></div>`).join('')}
+      </div>
+      <p style="color:var(--muted);font-size:0.82rem">🔒 Your payment will be processed securely. Booking confirmation will be sent to your email within 5 minutes.</p>
+    `;
+  }
+}
+
+function applyPromo(){
+  const code=document.getElementById('bpromo')?.value?.toUpperCase()||'';
+  if(code==='OCEAN10') toast('ok','Promo Applied!','10% discount has been applied to your order 🎉');
+  else if(code==='NEXUS20') toast('ok','Promo Applied!','20% discount applied for returning members 🌊');
+  else toast('err','Invalid Code','That promo code is not valid or has expired.');
+}
+
+function goStep(n){
+  if(n>currentStep){
+    if(n===2 && !validateStep1()) return;
+    if(n===3 && !validateStep2()) return;
+  }
+  currentStep=n;
+  for(let i=1;i<=4;i++){
+    document.getElementById('fp'+i)?.classList.toggle('active',i===n);
+    const s=document.getElementById('step'+i);
+    if(s){
+      s.classList.toggle('active',i===n);
+      s.classList.toggle('done',i<n);
+    }
+  }
+  if(n===3) renderAddOns();
+  if(n===4) updateSummary();
+  document.getElementById('booking').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function validateStep1(){
+  let ok=true;
+  const vr=(id,test)=>{const fg=document.getElementById('fg-'+id);const el=document.getElementById('b'+id)||document.getElementById(id);if(!fg||!el)return;const v=el.value.trim();if(!test(v)){fg.classList.add('has-err');ok=false;}else fg.classList.remove('has-err');};
+  vr('fname',v=>v.length>0);
+  vr('lname',v=>v.length>0);
+  vr('email',v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+  vr('phone',v=>/^\+?[\d\s\-\(\)]{7,}$/.test(v));
+  const dateEl=document.getElementById('bdate');const dateFg=document.getElementById('fg-date');
+  const today=new Date().toISOString().split('T')[0];
+  if(!dateEl.value||dateEl.value<=today){dateFg.classList.add('has-err');ok=false;}else dateFg.classList.remove('has-err');
+  const timeFg=document.getElementById('fg-time');const timeEl=document.getElementById('btime');
+  if(!timeEl.value){timeFg.classList.add('has-err');ok=false;}else timeFg.classList.remove('has-err');
+  if(!ok)toast('err','Missing Information','Please fill in all required fields correctly.');
+  return ok;
+}
+function validateStep2(){
+  const adults=+document.getElementById('badults').value;
+  const fg=document.getElementById('fg-adults');
+  if(adults<1){fg.classList.add('has-err');toast('err','At Least 1 Ticket','Please select at least 1 adult ticket.');return false;}
+  fg.classList.remove('has-err');
+  return true;
+}
+
+function submitBooking(){
+  const agreed=document.getElementById('bagree').checked;
+  const errEl=document.getElementById('agree-err');
+  if(!agreed){errEl.style.display='block';toast('err','Agreement Required','Please agree to the terms to complete booking.');return;}
+  errEl.style.display='none';
+  toast('ok','🎟️ Booking Confirmed!','Check your email for your confirmation and QR code!');
+  setTimeout(()=>{
+    document.getElementById('bookingForm')?.reset();
+    goStep(1);
+    selectedAddOns={};
+    renderAddOns();
+  },2000);
+}
+
+// ============================================================
+//  FEEDBACK FORM
+// ============================================================
+function initStars(){
+  document.querySelectorAll('#mainStars .star').forEach(s=>{
+    s.addEventListener('mouseenter',()=>{
+      const v=+s.dataset.v;
+      document.querySelectorAll('#mainStars .star').forEach(x=>x.classList.toggle('hover-lit',+x.dataset.v<=v));
+    });
+    s.addEventListener('mouseleave',()=>document.querySelectorAll('#mainStars .star').forEach(x=>x.classList.remove('hover-lit')));
+    s.addEventListener('click',()=>{
+      mainRating=+s.dataset.v;
+      document.getElementById('ff-rating').value=mainRating;
+      document.querySelectorAll('#mainStars .star').forEach(x=>x.classList.toggle('lit',+x.dataset.v<=mainRating));
+      document.getElementById('ratingErr').style.display='none';
+    });
+  });
+}
+function initMiniStars(){
+  document.querySelectorAll('.mini-stars').forEach(row=>{
+    let val=0;
+    row.querySelectorAll('.mstar').forEach((s,i)=>{
+      s.addEventListener('mouseenter',()=>row.querySelectorAll('.mstar').forEach((x,j)=>x.style.color=j<=i?'var(--gold)':'rgba(255,255,255,0.12)'));
+      s.addEventListener('mouseleave',()=>row.querySelectorAll('.mstar').forEach((x,j)=>x.style.color=j<val?'var(--gold)':'rgba(255,255,255,0.12)'));
+      s.addEventListener('click',()=>{val=i+1;row.querySelectorAll('.mstar').forEach((x,j)=>{x.classList.toggle('on',j<val);x.style.color=j<val?'var(--gold)':'rgba(255,255,255,0.12)';});});
+    });
+  });
+}
+
+document.getElementById('feedbackForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  let ok=true;
+  const vf=(id,test,errId)=>{const fg=document.getElementById('ffg-'+id);const el=document.getElementById('ff-'+id);if(!fg||!el)return;if(!test(el.value?.trim()||'')){fg.classList.add('has-err');ok=false;}else fg.classList.remove('has-err');};
+  vf('fname',v=>v.length>0);
+  vf('email',v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+  vf('date',v=>v.length>0);
+  vf('type',v=>v.length>0);
+  vf('highlight',v=>v.length>0);
+  vf('comment',v=>v.length>=30);
+  if(!mainRating){document.getElementById('ratingErr').style.display='block';ok=false;}
+  const rec=document.querySelector('input[name="recommend"]:checked');
+  if(!rec){document.getElementById('recommendErr').style.display='block';ok=false;}
+  else document.getElementById('recommendErr').style.display='none';
+  if(ok){
+    toast('ok','💌 Thank You!','Your feedback has been submitted. We appreciate you taking the time!');
+    e.target.reset();
+    mainRating=0;
+    document.querySelectorAll('#mainStars .star').forEach(x=>x.classList.remove('lit'));
+    document.getElementById('ff-rating').value=0;
+  } else {
+    toast('err','Please Fix Errors','Check all required fields and try again.');
+  }
+});
+
+// ============================================================
+//  CONTACT FORM
+// ============================================================
+document.getElementById('contactForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  let ok=true;
+  const vf=(id,test)=>{const fg=document.getElementById('cfg-'+id);const el=document.getElementById('cf-'+id);if(!fg||!el)return;if(!test(el.value?.trim()||'')){fg.classList.add('has-err');ok=false;}else fg.classList.remove('has-err');};
+  vf('fname',v=>v.length>0);
+  vf('lname',v=>v.length>0);
+  vf('email',v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+  vf('subject',v=>v.length>0);
+  vf('msg',v=>v.length>=10);
+  const gdpr=document.getElementById('cf-gdpr');
+  const gerr=document.getElementById('gdpr-err');
+  if(!gdpr.checked){gerr.style.display='block';ok=false;}else gerr.style.display='none';
+  if(ok){
+    toast('ok','✉️ Message Sent!','We\'ll get back to you within 24 hours.');
+    e.target.reset();
+  } else {
+    toast('err','Check Your Form','Please complete all required fields.');
+  }
+});
+
+function initFormValidation(){}
+
+// ============================================================
+//  NEWSLETTER
+// ============================================================
+function subscribeNewsletter(){
+  const v=document.getElementById('nlEmail').value.trim();
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){
+    toast('ok','🌊 Subscribed!','Welcome to the Nexus family. Check your inbox for a welcome gift!');
+    document.getElementById('nlEmail').value='';
+  } else {
+    toast('err','Invalid Email','Please enter a valid email address.');
+  }
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function toast(type,title,msg){
+  const c=document.getElementById('toast-root');
+  const t=document.createElement('div');
+  const icons={ok:'✅',err:'❌',info:'ℹ️'};
+  t.className=`toast toast-${type}`;
+  t.innerHTML=`<span class="t-icon">${icons[type]||'ℹ️'}</span><div class="t-body"><h5>${title}</h5><p>${msg}</p></div><div class="t-prog"></div>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400);},3500);
+}
+
+// ============================================================
+//  CURSOR
+// ============================================================
+function initCursor(){
+  const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+  let rx=0,ry=0,mx=0,my=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+  function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);}
+  animRing();
+  document.addEventListener('mousedown',()=>{cur.style.width='6px';cur.style.height='6px';});
+  document.addEventListener('mouseup',()=>{cur.style.width='10px';cur.style.height='10px';});
+  document.querySelectorAll('a,button,.a-card,.g-item,.ev-card,.mem-card,.faq-item').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cur.classList.add('hovered');ring.classList.add('hovered');});
+    el.addEventListener('mouseleave',()=>{cur.classList.remove('hovered');ring.classList.remove('hovered');});
+  });
+}
+
+// ============================================================
+//  SCROLL BEHAVIOURS
+// ============================================================
+function initScrollBehaviours(){
+  const nav=document.getElementById('nav'),btt=document.getElementById('btt'),sb=document.getElementById('scroll-bar');
+  const sections=['hero','about','animals','species','gallery','events','booking','visit','membership','testimonials','feedback','faq','contact'];
+  window.addEventListener('scroll',()=>{
+    const sy=window.scrollY,th=document.documentElement.scrollHeight-window.innerHeight;
+    nav.classList.toggle('scrolled',sy>60);
+    btt.classList.toggle('show',sy>600);
+    sb.style.width=(sy/th*100)+'%';
+    let active='hero';
+    sections.forEach(id=>{const el=document.getElementById(id);if(el&&sy>=el.offsetTop-120)active=id;});
+    document.querySelectorAll('.nav-link').forEach(a=>{
+      const href=a.getAttribute('href');
+      a.classList.toggle('active',href==='#'+active);
+    });
+  });
+}
+
+// ============================================================
+//  REVEAL
+// ============================================================
+function initReveal(){observeReveal();}
+function observeReveal(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target);}});
+  },{threshold:0.08,rootMargin:'0px 0px -30px 0px'});
+  document.querySelectorAll('.rev').forEach(el=>obs.observe(el));
+}
+
+// ============================================================
+//  COUNTERS
+// ============================================================
+function initCounters(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const el=e.target;const target=+el.dataset.count;let n=0;
+        const step=Math.max(target/80,0.1);
+        const t=setInterval(()=>{n=Math.min(n+step,target);el.textContent=Math.round(n)+(target>=100?'+':'');if(n>=target){clearInterval(t);el.textContent=target+(target>=100?'+':'');}},14);
+        obs.unobserve(el);
+      }
+    });
+  },{threshold:0.5});
+  document.querySelectorAll('[data-count]').forEach(el=>obs.observe(el));
+}
+
+// ============================================================
+//  OCEAN PARTICLES
+// ============================================================
+(()=>{
+  const c=document.getElementById('ocean-canvas');
+  const ctx=c.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;particles=[];for(let i=0;i<60;i++)particles.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*3+0.5,vx:(Math.random()-0.5)*0.3,vy:-Math.random()*0.6-0.2,a:Math.random()*0.4+0.05});}
+  resize();window.addEventListener('resize',resize);
+  function draw(){ctx.clearRect(0,0,W,H);particles.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(0,180,216,${p.a})`;ctx.fill();p.x+=p.vx;p.y+=p.vy;if(p.y<-10){p.y=H+10;p.x=Math.random()*W;}if(p.x<0)p.x=W;if(p.x>W)p.x=0;});requestAnimationFrame(draw);}
+  draw();
+})();
+
+// ============================================================
+//  HAMBURGER
+// ============================================================
+document.getElementById('ham').addEventListener('click',function(){
+  this.classList.toggle('open');
+  document.getElementById('mobileNav').classList.toggle('open');
+});
+document.querySelectorAll('.mobile-nav .m-link,.mobile-nav .m-book').forEach(a=>{
+  a.addEventListener('click',()=>{
+        document.getElementById('ham').classList.remove('open');
+    document.getElementById('mobileNav').classList.remove('open');
+  });
+});
+
+// ============================================================
+//  HELPERS
+// ============================================================
+function scrollTo(id){
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// Close modals on Escape key
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ closeModal(); closeLb(); }
+});
+</script>
+</body>
+</html>
